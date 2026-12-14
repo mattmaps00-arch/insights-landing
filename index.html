@@ -10,7 +10,7 @@
 :root{--ink:#12161C;--ink2:#353D47;--mute:#56606A;--bg:#F1F6F5;--line:#DCE4E2;--teal:#1F8A5B;--teal2:#2BA572;--tint:#DCEFE4;--amber:#C2620E;--amberT:#FBEBDC}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-size:17px;background:var(--bg);color:var(--ink);font-family:Figtree,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;position:relative;font-size:17px;background:var(--bg);color:var(--ink);font-family:Figtree,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Archivo,sans-serif;margin:0;letter-spacing:-0.02em}
 p{margin:0}
 a{color:var(--teal)}
@@ -108,20 +108,19 @@ header{position:sticky;top:0;z-index:20;background:rgba(241,246,245,.92);backdro
 .toggle span{padding:6px 12px;border-radius:999px}
 .toggle .act{background:var(--ink);color:#fff}
 
-.math{padding:120px 0 0}
-.math-head{max-width:820px;display:flex;flex-direction:column;gap:16px;margin-bottom:48px}
-.eq{display:flex;flex-wrap:wrap;align-items:stretch;gap:14px}
-.term{flex:1 1 170px;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px}
-.term b{font-family:Archivo,sans-serif;font-size:24px;font-weight:800}
-.term small{font-size:15px;color:var(--ink2);line-height:1.5}
-.term.total{background:var(--teal);color:#fff;box-shadow:0 6px 0 var(--ink)}
-.term.total small{color:#E4F5EC}
-.op{flex:none;align-self:center;font-family:Archivo,sans-serif;font-size:32px;font-weight:800;color:var(--mute)}
-.calc{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-.calc div{background:var(--tint);border-radius:16px;padding:20px 22px;font-size:16px;line-height:1.6}
-.calc b{font-family:Archivo,sans-serif;font-size:22px;display:block;margin-top:4px}
-.calc .up b{color:var(--teal)}
-@media (max-width:760px){.op{display:none}}
+/* funnel */
+.funnel-wrap{flex:1 1 420px;min-width:0;display:flex;justify-content:center}
+.funnel{position:relative;width:460px;height:460px;flex:none}
+.funnel-shape{position:absolute;inset:0;width:100%;height:100%}
+.stat{position:absolute;display:inline-flex;gap:8px;align-items:baseline;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 3px 0 var(--ink);transform:rotate(var(--r));animation:bob 4.5s ease-in-out infinite alternate}
+.stat b{font-family:Archivo,sans-serif;color:var(--teal)}
+@keyframes bob{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(-8px) rotate(var(--r))}}
+.funnel-note{position:absolute;right:-6px;top:-18px;font-size:15px;font-weight:600;color:var(--amber);transform:rotate(4deg)}
+.flow{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.strip,.hero,.process-head,.timeline{position:relative;z-index:1}
+.strip-in{position:relative;z-index:2}
+.process-head{padding-left:72px}
+@media (max-width:760px){.funnel{transform:scale(.72);transform-origin:top center;margin-bottom:-128px}.process-head{padding-left:52px}}
 /* connector */
 .connector{position:relative;height:190px;margin-top:0}
 .connector svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -226,31 +225,34 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </header>
 
 <main>
+<svg class="flow" id="flow" aria-hidden="true"><path id="flowBg" fill="none" stroke="#D3DDDA" stroke-width="4" stroke-linecap="round"/><path id="flowFill" fill="none" stroke="#1F8A5B" stroke-width="4" stroke-linecap="round"/></svg>
 <section class="wrap hero">
 <div class="hero-copy">
 <span class="pill">For digital product creators</span>
 <h1>Clear charts and practical advice for <em>the numbers that matter</em></h1>
-<p class="lead">Every digital product business comes down to a few numbers: how many people find you, how many buy, how long they stay and what it costs to reach them. We pull those numbers out of your scattered dashboards, turn them into simple charts, and show you how to improve the ones that matter most. Your first report arrives within [X] days.</p>
+<p class="lead">Every digital product business comes down to a few numbers: how many people find you, how many buy, how long they stay and what it costs to reach them. We pull those numbers out of your scattered dashboards, turn them into simple charts, and show you how to improve the ones that matter most. Your first report is ready the same day you connect.</p>
 <div class="hero-cta">
 <a class="btn btn-primary" href="#apply">See if you qualify</a>
 <a class="btn btn-ghost" href="#how">See how it works</a>
 </div>
 </div>
-<div class="card report" aria-label="Example weekly report">
-<div class="report-top"><b>Weekly report</b><span>Example data</span></div>
-<div class="chart">
-<div class="chart-head"><span class="v">$18,240</span><span class="d">+6% vs last week</span></div>
-<svg viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true">
-<path d="M0 92 L50 86 L100 90 L150 72 L200 76 L250 58 L300 48 L350 40 L400 22" fill="none" stroke="#2BA572" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="draw"/>
-<path d="M0 98 L50 96 L100 94 L150 92 L200 90 L250 86 L300 84 L350 82 L400 80" fill="none" stroke="#A9B0B8" stroke-width="2" stroke-dasharray="5 6"/>
+<div class="funnel-wrap" aria-label="Example numbers from different platforms flowing into one report">
+<div class="funnel" id="funnel">
+<svg class="funnel-shape" viewBox="0 0 460 460" aria-hidden="true">
+<path d="M14 24 H446 L272 352 V452 H188 V352 Z" fill="#fff" stroke="#12161C" stroke-width="3" stroke-linejoin="round"/>
+<path d="M78 150 H382 L272 352 V452 H188 V352 Z" fill="#DCEFE4"/>
+<path d="M14 24 H446 L272 352 V452 H188 V352 Z" fill="none" stroke="#12161C" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="140" cy="200" r="5" fill="#fff" stroke="#12161C" stroke-width="2"/><circle cx="300" cy="250" r="4" fill="#fff" stroke="#12161C" stroke-width="2"/><circle cx="230" cy="320" r="3" fill="#1F8A5B"/>
 </svg>
-<div class="legend"><span><i style="background:#2BA572"></i>Revenue</span><span><i style="background:#A9B0B8"></i>Similar businesses</span></div>
-</div>
-<div style="font-size:13px;font-weight:600">What to do this week</div>
-<div class="fixes">
-<div class="fix"><span class="num">1</span><span>Most cancellations happen in month two. Add a check-in for members on day 25.</span></div>
-<div class="fix"><span class="num">2</span><span>Members from your YouTube link stay twice as long as ad signups. Shift budget toward video.</span></div>
-<div class="fix"><span class="num">3</span><span>Only 4% of buyers pick your annual plan. Similar communities see 15% with a clearer discount.</span></div>
+<span class="stat" style="left:36px;top:48px;--r:-4deg">Leads this month <b>412</b></span>
+<span class="stat" style="left:238px;top:56px;--r:3deg;animation-delay:-1.2s">Conversion rate <b>3.1%</b></span>
+<span class="stat" style="left:64px;top:110px;--r:2deg;animation-delay:-2.4s">Ad spend <b>$1,840</b></span>
+<span class="stat" style="left:236px;top:118px;--r:-3deg;animation-delay:-.6s">Churn <b>9.1%</b></span>
+<span class="stat" style="left:104px;top:176px;--r:-2deg;animation-delay:-1.8s">Refunds <b>2.4%</b></span>
+<span class="stat" style="left:238px;top:184px;--r:4deg;animation-delay:-3s">Avg order <b>$49</b></span>
+<span class="stat" style="left:132px;top:240px;--r:1deg;animation-delay:-2s">Checkout drop-off <b>38%</b></span>
+<span class="stat" style="left:178px;top:298px;--r:-2deg;animation-delay:-.9s">MRR <b>$8.2K</b></span>
+<span class="funnel-note">your raw numbers</span>
 </div>
 </div>
 </section>
@@ -264,25 +266,6 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </div></div>
 </div>
 </div>
-
-<section class="wrap math">
-<div class="math-head reveal">
-<span class="kicker">The math behind every creator business</span>
-<h2 class="h2">Your revenue is the result of a few numbers you can measure</h2>
-<p class="lead">Strip away the platforms and the jargon and every digital product business works the same way. Improve any one of these numbers and revenue goes up. Improve two or three at once and the gains multiply.</p>
-</div>
-<div class="eq reveal">
-<div class="term"><b>Visitors</b><small>People who reach your page each month</small></div><span class="op" aria-hidden="true">×</span>
-<div class="term"><b>Conversion</b><small>Share of visitors who buy</small></div><span class="op" aria-hidden="true">×</span>
-<div class="term"><b>Price</b><small>What each customer pays per month</small></div><span class="op" aria-hidden="true">×</span>
-<div class="term"><b>Retention</b><small>How many months they stay</small></div><span class="op" aria-hidden="true">=</span>
-<div class="term total"><b>Revenue</b><small>What each month of visitors is worth</small></div>
-</div>
-<div class="calc reveal">
-<div>Example: 2,000 visitors × 3% × $49 × 6 months<b>$17,640</b></div>
-<div class="up">Conversion raised to 4% and retention to 8 months<b>$31,360, nearly double with the same traffic</b></div>
-</div>
-</section>
 
 <section id="how" class="wrap section" style="padding-bottom:0">
 <div class="process-head reveal">
@@ -300,7 +283,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <p class="lead">Link the platforms you already sell and advertise on. It takes about 15 minutes, there are no spreadsheets to fill in, and we only read your data. Nothing in your accounts is changed.</p>
 </div>
 <div class="card stage-vis">
-<div class="dark-head"><b>Account setup</b><small>About 15 minutes · first report in [X] days</small></div>
+<div class="dark-head"><b>Account setup</b><small>About 15 minutes · first report the same day</small></div>
 <div class="chips"><span class="chip">Whop</span><span class="chip">Stripe</span><span class="chip">Meta ads</span><span class="chip">YouTube</span><span class="chip">Email platform</span><span class="chip">[More soon]</span></div>
 </div>
 </div>
@@ -411,7 +394,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <div class="apply">
 <div class="apply-copy">
 <h2>Want to be in the first group?</h2>
-<p>We are taking a small number of digital product creators for the pilot. Pilot members get [YOUR PILOT OFFER] in exchange for honest feedback. Tell us a little about your business and we will be in touch within [X] days.</p>
+<p>We are taking a small number of digital product creators for the pilot. Pilot members get [YOUR PILOT OFFER] in exchange for honest feedback. Tell us a little about your business and we will get back to you the same day.</p>
 <span class="note">Two short steps</span>
 </div>
 <form class="form" id="applyForm" novalidate>
@@ -509,6 +492,28 @@ function onConn(){
 layoutConn();
 window.addEventListener('scroll',function(){onScroll();onConn();},{passive:true});
 window.addEventListener('resize',function(){onScroll();layoutConn();onConn();});onScroll();onConn();
+
+// line from the funnel spout to the timeline
+var flow=document.getElementById('flow'),fBg=document.getElementById('flowBg'),fFill=document.getElementById('flowFill'),funnel=document.getElementById('funnel'),strip=document.querySelector('.strip'),pts=[],fLen=0;
+function layoutFlow(){
+  var sy0=window.scrollY,fr=funnel.getBoundingClientRect(),rr=rail.getBoundingClientRect(),st=strip.getBoundingClientRect(),sc=fr.width/460;
+  var sx=fr.left+fr.width/2+window.scrollX,sy=fr.top+452*sc+sy0,rx=rr.left+rr.width/2+window.scrollX,ry=rr.top+sy0+2,my=st.bottom+sy0+48,r=28;
+  if(Math.abs(sx-rx)<2*r){r=0}
+  var d='M'+sx+' '+sy+' V'+(my-r)+' Q'+sx+' '+my+' '+(sx-r)+' '+my+' H'+(rx+r)+' Q'+rx+' '+my+' '+rx+' '+(my+r)+' V'+ry;
+  flow.setAttribute('width',document.documentElement.scrollWidth);flow.setAttribute('height',ry+10);
+  fBg.setAttribute('d',d);fFill.setAttribute('d',d);fLen=fFill.getTotalLength();fFill.style.strokeDasharray=fLen;
+  pts=[];for(var l=0;l<=fLen;l+=6){pts.push([l,fFill.getPointAtLength(l).y]);}
+}
+function onFlow(){
+  var m=window.scrollY+window.innerHeight*0.6,best=0;
+  for(var k=0;k<pts.length;k++){if(pts[k][1]<=m)best=pts[k][0];else if(pts[k][1]>m+1&&k>0&&pts[k-1][1]<pts[k][1])break;}
+  fFill.style.strokeDashoffset=fLen-best;
+}
+layoutFlow();onFlow();
+window.addEventListener('scroll',onFlow,{passive:true});
+window.addEventListener('resize',function(){layoutFlow();onFlow();});
+window.addEventListener('load',function(){layoutFlow();onFlow();});
+if(document.fonts)document.fonts.ready.then(function(){layoutFlow();onFlow();layoutConn();onConn();});
 // center the application box when jumping to it
 document.querySelectorAll('a[href="#apply"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.querySelector('.apply').scrollIntoView({behavior:'smooth',block:'center'});});});
 
