@@ -5,40 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[Your brand] | Weekly insights for course creators and communities</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Archivo:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#12161C;--ink2:#3A424D;--mute:#5A626D;--bg:#F6F7F5;--line:#E1E4E8;--teal:#0F5F59;--teal2:#14857C;--tint:#E3F0EE;--amber:#C2620E;--amberT:#FBEBDC}
+:root{--ink:#12161C;--ink2:#353D47;--mute:#56606A;--bg:#F1F6F5;--line:#DCE4E2;--teal:#1F8A5B;--teal2:#2BA572;--tint:#DCEFE4;--amber:#C2620E;--amberT:#FBEBDC}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;letter-spacing:-0.02em}
+body{margin:0;font-size:17px;background:var(--bg);color:var(--ink);font-family:Figtree,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Archivo,sans-serif;margin:0;letter-spacing:-0.02em}
 p{margin:0}
 a{color:var(--teal)}
-.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
-.btn{display:inline-block;text-decoration:none;font-weight:600;font-size:16px;padding:15px 24px;border-radius:10px;border:0;cursor:pointer;font-family:Inter,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:0 32px}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:18px;padding:16px 30px;border-radius:999px;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer;font-family:Figtree,sans-serif;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--ink)}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
 .btn-primary{background:var(--teal);color:#fff}
-.btn-primary:hover{background:#0B4642}
-.btn-ghost{color:var(--ink);padding:15px 8px}
+.btn-primary:hover{background:#18704A}
+.btn-ghost{color:var(--ink);padding:16px 10px;border-color:transparent;box-shadow:none;background:none}
+.btn-ghost:hover{transform:none;box-shadow:none}
 .btn-ghost:hover{color:var(--teal)}
-.pill{display:inline-block;font-size:14px;font-weight:600;color:var(--teal);background:var(--tint);padding:7px 14px;border-radius:999px}
+.pill{display:inline-block;font-size:16px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);padding:9px 18px;border-radius:999px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px}
-.section{padding:104px 0}
-.h2{font-size:44px;line-height:1.08}
-.lead{font-size:18px;line-height:1.6;color:var(--ink2)}
+.section{padding:128px 0}
+.h2{font-size:56px;line-height:1.04;font-weight:800}
+.lead{font-size:20px;line-height:1.6;color:var(--ink2)}
 
 /* header */
-header{position:sticky;top:0;z-index:20;background:rgba(246,247,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid transparent}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 32px;max-width:1200px;margin:0 auto}
-.logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;text-decoration:none;color:var(--ink)}
+header{position:sticky;top:0;z-index:20;background:rgba(241,246,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid transparent}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 32px;max-width:1320px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-family:Archivo,sans-serif;font-weight:800;font-size:23px;text-decoration:none;color:var(--ink)}
 .logo svg{flex:none}
-.nav-links{display:flex;align-items:center;gap:28px;font-size:15px}
+.nav-links{display:flex;align-items:center;gap:32px;font-size:17px;font-weight:500}
 .nav-links a.txt{text-decoration:none;color:var(--ink2)}
 .nav-links a.txt:hover{color:var(--ink)}
 
 /* hero */
-.hero{display:flex;flex-wrap:wrap;gap:56px;align-items:center;padding:64px 32px 72px}
-.hero-copy{flex:1 1 500px;min-width:0;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
-.hero h1{font-size:64px;line-height:1.02;font-weight:700}
+.hero{display:flex;flex-wrap:wrap;gap:64px;align-items:center;padding:88px 32px 96px}
+.hero-copy{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
+.hero h1{font-size:84px;line-height:.98;font-weight:900}
 .hero h1 em{font-style:normal;color:var(--teal)}
 .hero-cta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .report{flex:1 1 420px;min-width:0;padding:26px;display:flex;flex-direction:column;gap:18px;box-shadow:0 18px 40px rgba(18,22,28,.08)}
@@ -46,7 +49,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(246,247,245,.92);backdro
 .report-top b{color:var(--ink)}
 .chart{background:var(--bg);border-radius:12px;padding:16px}
 .chart-head{display:flex;justify-content:space-between;align-items:baseline}
-.chart-head .v{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:600}
+.chart-head .v{font-family:Archivo,sans-serif;font-size:26px;font-weight:600}
 .chart-head .d{font-size:13px;color:var(--teal);font-weight:600}
 .chart svg{width:100%;height:110px;display:block;margin-top:8px}
 .draw{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1.8s ease-out .3s forwards}
@@ -58,7 +61,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(246,247,245,.92);backdro
 .num{flex:0 0 26px;height:26px;border-radius:13px;background:var(--tint);color:var(--teal);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center}
 
 /* marquee */
-.strip{max-width:1200px;margin:0 auto 8px;padding:0 32px}
+.strip{max-width:1320px;margin:0 auto 8px;padding:0 32px}
 .strip-in{display:flex;align-items:center;gap:24px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:14px 28px;overflow:hidden}
 .strip-label{flex:none;font-weight:600;font-size:15px}
 .marquee{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -78,7 +81,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(246,247,245,.92);backdro
 .stage.on .dot{border-color:var(--teal);background:var(--teal);box-shadow:0 0 0 6px var(--tint)}
 .stage-copy{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:14px}
 .kicker{font-size:14px;font-weight:600;color:var(--teal)}
-.stage h3{font-size:32px;line-height:1.12}
+.stage h3{font-size:38px;line-height:1.1;font-weight:800}
 .stage-vis{flex:1 1 420px;min-width:0;padding:24px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .chip{font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px;background:var(--amberT);color:#7A3D06;border:1px solid #F3D2B3}
@@ -105,19 +108,23 @@ header{position:sticky;top:0;z-index:20;background:rgba(246,247,245,.92);backdro
 .toggle span{padding:6px 12px;border-radius:999px}
 .toggle .act{background:var(--ink);color:#fff}
 
+/* connector */
+.connector{position:relative;height:190px;margin-top:0}
+.connector svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.connector .arrow{transition:fill .3s}
 /* results band */
-.results-title{font-size:56px;line-height:1.02;margin-bottom:48px}
+.results-title{font-size:64px;line-height:1.02;margin:24px auto 56px;text-align:center;font-weight:900;max-width:900px}
 .band{background:var(--ink);color:#fff;border-radius:28px;padding:56px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:40px}
 .metric{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
 .mchart{position:relative;width:180px;height:190px;border-left:2px solid #3A424D;border-bottom:2px solid #3A424D;display:flex;align-items:flex-end;justify-content:center;gap:22px;padding:0 18px;background:repeating-linear-gradient(to top,transparent 0,transparent 37px,#1F252D 37px,#1F252D 38px)}
 .col{width:44px;height:0;border-radius:6px 6px 0 0;transition:height 1.4s cubic-bezier(.2,.7,.2,1)}
 .col.before{background:#4A535E}
-.col.after{background:linear-gradient(#2BB3A6,var(--teal2))}
+.col.after{background:linear-gradient(#3CC487,var(--teal2))}
 .mchart .lbl{position:absolute;bottom:-24px;font-size:12px;color:#8C949E}
-.metric .big{font-family:'Space Grotesk',sans-serif;font-size:52px;font-weight:700;margin-top:30px;line-height:1}
+.metric .big{font-family:Archivo,sans-serif;font-size:52px;font-weight:700;margin-top:30px;line-height:1}
 .metric p{font-size:16px;font-weight:600;line-height:1.4}
 .metric small{color:#A9B0B8;font-size:14px}
-.metric a{color:#6FD3C8;font-size:14px;font-weight:600}
+.metric a{color:#6FDBA4;font-size:14px;font-weight:600}
 
 /* testimonials */
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;max-width:960px;margin:72px auto 0}
@@ -126,20 +133,21 @@ header{position:sticky;top:0;z-index:20;background:rgba(246,247,245,.92);backdro
 
 /* case studies */
 .cases-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:16px;margin-bottom:40px}
-.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
-.case{padding:26px;display:flex;flex-direction:column;gap:16px}
+.cases{display:flex;flex-wrap:wrap;justify-content:center;gap:28px}
+.case{flex:0 1 400px;min-width:0;padding:28px;display:flex;flex-direction:column;gap:18px;background:#fff;border:2px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink)}
+.case h3{font-weight:800}
 .case .meta{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
 .case .meta b{color:var(--ink)}
-.case h3{font-size:21px;line-height:1.3}
+.case h3{font-size:23px;line-height:1.28}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{background:var(--tint);border-radius:12px;padding:16px}
-.tile b{display:block;font-family:'Space Grotesk',sans-serif;font-size:26px;color:var(--teal)}
+.tile b{display:block;font-family:Archivo,sans-serif;font-size:26px;color:var(--teal)}
 .tile small{font-size:13px;color:var(--ink2)}
 
 /* apply */
 .apply{background:var(--ink);color:#fff;border-radius:32px;padding:64px;display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start}
 .apply-copy{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:20px}
-.apply-copy h2{font-size:52px;line-height:1.04}
+.apply-copy h2{font-size:64px;line-height:1;font-weight:900}
 .apply-copy p{color:#C9CED4;font-size:18px;line-height:1.6}
 .apply-copy .note{color:#F0A868;font-size:15px;font-weight:600}
 .form{flex:1 1 460px;min-width:0;background:#fff;color:var(--ink);border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:18px}
@@ -162,9 +170,9 @@ legend{font-size:15px;font-weight:600;margin-bottom:10px;padding:0}
 .done{display:none;text-align:center;padding:40px 0}
 
 /* faq */
-.faq{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 24px}
-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;font-weight:600;font-size:17px}
+.faq{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+details{background:#fff;border:2px solid var(--ink);border-radius:22px;padding:0 28px}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:26px 0;font-weight:700;font-size:19px}
 summary::-webkit-details-marker{display:none}
 summary .pm{flex:none;width:30px;height:30px;border-radius:15px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:18px;transition:transform .25s}
 details[open] summary .pm{transform:rotate(45deg)}
@@ -172,13 +180,13 @@ details p{padding:0 0 22px;color:var(--ink2);line-height:1.6;font-size:16px}
 
 /* cta + footer */
 .cta{background:var(--teal);color:#fff;border-radius:28px;padding:64px;display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:space-between}
-.cta h2{font-size:48px;line-height:1.05;max-width:680px}
+.cta h2{font-size:58px;line-height:1.02;max-width:760px;font-weight:900}
 .cta .btn{background:#fff;color:var(--teal)}
 footer{border-top:1px solid var(--line);margin-top:96px}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;padding:40px 32px 16px;max-width:1200px;margin:0 auto}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;padding:40px 32px 16px;max-width:1320px;margin:0 auto}
 .foot nav{display:flex;flex-wrap:wrap;gap:24px;font-size:15px}
 .foot nav a{color:var(--ink);text-decoration:none}
-.fine{max-width:1200px;margin:0 auto;padding:0 32px 40px;font-size:14px;color:var(--mute);line-height:1.8}
+.fine{max-width:1320px;margin:0 auto;padding:0 32px 40px;font-size:14px;color:var(--mute);line-height:1.8}
 
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
 .reveal.in{opacity:1;transform:none}
@@ -195,11 +203,10 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 <header>
 <div class="nav">
-<a href="#" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="15" width="6" height="11" rx="2" fill="#5A626D"/><rect x="11" y="9" width="6" height="17" rx="2" fill="#14857C"/><rect x="20" y="3" width="6" height="23" rx="2" fill="#0F5F59"/></svg>[Your brand]</a>
+<a href="#" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="15" width="6" height="11" rx="2" fill="#5A626D"/><rect x="11" y="9" width="6" height="17" rx="2" fill="#2BA572"/><rect x="20" y="3" width="6" height="23" rx="2" fill="#1F8A5B"/></svg>[Your brand]</a>
 <nav class="nav-links">
 <a class="txt" href="#how">How it works</a>
-<a class="txt" href="#results">Results</a>
-<a class="btn btn-primary" href="#apply" style="padding:11px 18px;font-size:15px">Apply for the pilot</a>
+<a class="btn btn-primary" href="#apply" style="padding:11px 22px;font-size:16px;box-shadow:0 4px 0 var(--ink)">See if you qualify</a>
 </nav>
 </div>
 </header>
@@ -211,7 +218,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <h1>Know which numbers to <em>fix this week</em></h1>
 <p class="lead">We connect to your sales, payment and ad accounts, compare your business with similar ones, and send you a short report every Monday naming the three changes most likely to grow revenue. Your first report arrives within [X] days.</p>
 <div class="hero-cta">
-<a class="btn btn-primary" href="#apply">Apply for the pilot</a>
+<a class="btn btn-primary" href="#apply">See if you qualify</a>
 <a class="btn btn-ghost" href="#how">See how it works</a>
 </div>
 </div>
@@ -220,10 +227,10 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <div class="chart">
 <div class="chart-head"><span class="v">$18,240</span><span class="d">+6% vs last week</span></div>
 <svg viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true">
-<path d="M0 92 L50 86 L100 90 L150 72 L200 76 L250 58 L300 48 L350 40 L400 22" fill="none" stroke="#14857C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="draw"/>
+<path d="M0 92 L50 86 L100 90 L150 72 L200 76 L250 58 L300 48 L350 40 L400 22" fill="none" stroke="#2BA572" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="draw"/>
 <path d="M0 98 L50 96 L100 94 L150 92 L200 90 L250 86 L300 84 L350 82 L400 80" fill="none" stroke="#A9B0B8" stroke-width="2" stroke-dasharray="5 6"/>
 </svg>
-<div class="legend"><span><i style="background:#14857C"></i>Revenue</span><span><i style="background:#A9B0B8"></i>Similar businesses</span></div>
+<div class="legend"><span><i style="background:#2BA572"></i>Revenue</span><span><i style="background:#A9B0B8"></i>Similar businesses</span></div>
 </div>
 <div style="font-size:13px;font-weight:600">This week's three fixes</div>
 <div class="fixes">
@@ -244,7 +251,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </div>
 </div>
 
-<section id="how" class="wrap section">
+<section id="how" class="wrap section" style="padding-bottom:0">
 <div class="process-head reveal">
 <h2 class="h2">The analysis a data team would do, without hiring one</h2>
 <p class="lead">You connect your accounts once, in about 15 minutes. From then on the work happens on our side and a report lands in your inbox every Monday.</p>
@@ -274,7 +281,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </div>
 <div class="card stage-vis">
 <div class="bench">
-<div class="legend"><span><i style="background:#C2620E"></i>You</span><span><i style="background:#0F5F59"></i>Similar businesses</span></div>
+<div class="legend"><span><i style="background:#C2620E"></i>You</span><span><i style="background:#1F8A5B"></i>Similar businesses</span></div>
 <div class="bench-row"><span>Monthly churn</span><div class="bar"><span class="you" data-w="72"></span></div><b>9.1%</b></div>
 <div class="bench-row"><span></span><div class="bar"><span class="peer" data-w="50"></span></div><span>6.4%</span></div>
 <div class="bench-row"><span>Trial to paid</span><div class="bar"><span class="you" data-w="58"></span></div><b>29%</b></div>
@@ -319,6 +326,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </div>
 </div>
 </div>
+<div class="connector" id="connector" aria-hidden="true"><svg id="connSvg"><path id="connBg" fill="none" stroke="#D3DDDA" stroke-width="4" stroke-linecap="round"/><path id="connFill" fill="none" stroke="#1F8A5B" stroke-width="4" stroke-linecap="round"/><path id="connArrow" class="arrow" fill="#D3DDDA"/></svg></div>
 </section>
 
 <section id="results" class="wrap" style="padding-bottom:104px">
@@ -358,9 +366,11 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <section id="cases" class="wrap" style="padding-bottom:104px">
 <div class="cases-head reveal"><h2 class="h2">How each result happened</h2><span style="color:var(--mute)">Full write-ups for each pilot customer</span></div>
 <div class="cases">
-<div class="card case reveal"><div class="meta"><b>Whop</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>[X] → [Y]</b><small>[Metric]</small></div><div class="tile"><b>[X]%</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
-<div class="card case reveal"><div class="meta"><b>Stripe</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>[X] → [Y]</b><small>[Metric]</small></div><div class="tile"><b>[X]x</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
-<div class="card case reveal"><div class="meta"><b>Whop</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>$[X]</b><small>[Metric]</small></div><div class="tile"><b>[X]%</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
+<div class="case reveal"><div class="meta"><b>Whop</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>[X] → [Y]</b><small>[Metric]</small></div><div class="tile"><b>[X]%</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
+<div class="case reveal"><div class="meta"><b>Stripe</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>[X] → [Y]</b><small>[Metric]</small></div><div class="tile"><b>[X]x</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
+<div class="case reveal"><div class="meta"><b>Whop</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>$[X]</b><small>[Metric]</small></div><div class="tile"><b>[X]%</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
+<div class="case reveal"><div class="meta"><b>Stripe</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>[X]x</b><small>[Metric]</small></div><div class="tile"><b>[X]%</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
+<div class="case reveal"><div class="meta"><b>Whop</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>[X] → [Y]</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
 </div>
 </section>
 
@@ -427,14 +437,14 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <section class="wrap">
 <div class="cta reveal">
 <h2>Find out which numbers are holding your business back.</h2>
-<a class="btn" href="#apply">Apply for the pilot</a>
+<a class="btn" href="#apply">See if you qualify</a>
 </div>
 </section>
 </main>
 
 <footer>
 <div class="foot">
-<a href="#" class="logo"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="15" width="6" height="11" rx="2" fill="#5A626D"/><rect x="11" y="9" width="6" height="17" rx="2" fill="#14857C"/><rect x="20" y="3" width="6" height="23" rx="2" fill="#0F5F59"/></svg>[Your brand]</a>
+<a href="#" class="logo"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="15" width="6" height="11" rx="2" fill="#5A626D"/><rect x="11" y="9" width="6" height="17" rx="2" fill="#2BA572"/><rect x="20" y="3" width="6" height="23" rx="2" fill="#1F8A5B"/></svg>[Your brand]</a>
 <nav><a href="#how">How it works</a><a href="#results">Results</a><a href="#cases">Case studies</a><a href="#apply">Apply</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
 </div>
 <p class="fine">Results vary by business, niche and starting point. Past results don't guarantee future performance.<br>© 2026 [Company name LLC] · [Contact email]</p>
@@ -450,7 +460,23 @@ function onScroll(){
   fill.style.height=(p*100)+'%';
   stages.forEach(function(s){var d=s.querySelector('.dot').getBoundingClientRect();s.classList.toggle('on',d.top<mark);});
 }
-window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);onScroll();
+var conn=document.getElementById('connector'),cBg=document.getElementById('connBg'),cFill=document.getElementById('connFill'),cArr=document.getElementById('connArrow'),rail=tl.querySelector('.rail'),cLen=0;
+function layoutConn(){
+  var cr=conn.getBoundingClientRect(),rr=rail.getBoundingClientRect(),w=cr.width,h=cr.height,x0=rr.left+rr.width/2-cr.left,cx=w/2,r=24,y1=h*0.45;
+  var d='M'+x0+' 0 V'+(y1-r)+' Q'+x0+' '+y1+' '+(x0+r)+' '+y1+' H'+(cx-r)+' Q'+cx+' '+y1+' '+cx+' '+(y1+r)+' V'+(h-14);
+  cBg.setAttribute('d',d);cFill.setAttribute('d',d);
+  cArr.setAttribute('d','M'+(cx-11)+' '+(h-16)+' L'+(cx+11)+' '+(h-16)+' L'+cx+' '+(h+2)+' Z');
+  cLen=cFill.getTotalLength();cFill.style.strokeDasharray=cLen;
+}
+function onConn(){
+  var r=conn.getBoundingClientRect(),mark=window.innerHeight*0.6,p=Math.min(1,Math.max(0,(mark-r.top)/r.height));
+  cFill.style.strokeDashoffset=cLen*(1-p);cArr.setAttribute('fill',p>=0.98?'#1F8A5B':'#D3DDDA');
+}
+layoutConn();
+window.addEventListener('scroll',function(){onScroll();onConn();},{passive:true});
+window.addEventListener('resize',function(){onScroll();layoutConn();onConn();});onScroll();onConn();
+// center the application box when jumping to it
+document.querySelectorAll('a[href="#apply"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.querySelector('.apply').scrollIntoView({behavior:'smooth',block:'center'});});});
 
 // fill bars and reveal on view
 var io=new IntersectionObserver(function(es){es.forEach(function(e){
