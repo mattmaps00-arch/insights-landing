@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[Your brand] | Clear charts and advice for digital product creators</title>
+<title>[Your brand] | Clear charts and practical advice for digital product creators</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Archivo:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +108,20 @@ header{position:sticky;top:0;z-index:20;background:rgba(241,246,245,.92);backdro
 .toggle span{padding:6px 12px;border-radius:999px}
 .toggle .act{background:var(--ink);color:#fff}
 
+.math{padding:120px 0 0}
+.math-head{max-width:820px;display:flex;flex-direction:column;gap:16px;margin-bottom:48px}
+.eq{display:flex;flex-wrap:wrap;align-items:stretch;gap:14px}
+.term{flex:1 1 170px;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.term b{font-family:Archivo,sans-serif;font-size:24px;font-weight:800}
+.term small{font-size:15px;color:var(--ink2);line-height:1.5}
+.term.total{background:var(--teal);color:#fff;box-shadow:0 6px 0 var(--ink)}
+.term.total small{color:#E4F5EC}
+.op{flex:none;align-self:center;font-family:Archivo,sans-serif;font-size:32px;font-weight:800;color:var(--mute)}
+.calc{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.calc div{background:var(--tint);border-radius:16px;padding:20px 22px;font-size:16px;line-height:1.6}
+.calc b{font-family:Archivo,sans-serif;font-size:22px;display:block;margin-top:4px}
+.calc .up b{color:var(--teal)}
+@media (max-width:760px){.op{display:none}}
 /* connector */
 .connector{position:relative;height:190px;margin-top:0}
 .connector svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -215,8 +229,8 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <section class="wrap hero">
 <div class="hero-copy">
 <span class="pill">For digital product creators</span>
-<h1>Your business data, <em>finally easy to read</em></h1>
-<p class="lead">Your sales, payments, ads and members are spread across different dashboards that each measure things their own way. We pull it all together into simple charts and plain advice, so you can see how your business is doing and what to do next. Your first report arrives within [X] days.</p>
+<h1>Clear charts and practical advice for <em>the numbers that matter</em></h1>
+<p class="lead">Every digital product business comes down to a few numbers: how many people find you, how many buy, how long they stay and what it costs to reach them. We pull those numbers out of your scattered dashboards, turn them into simple charts, and show you how to improve the ones that matter most. Your first report arrives within [X] days.</p>
 <div class="hero-cta">
 <a class="btn btn-primary" href="#apply">See if you qualify</a>
 <a class="btn btn-ghost" href="#how">See how it works</a>
@@ -232,7 +246,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </svg>
 <div class="legend"><span><i style="background:#2BA572"></i>Revenue</span><span><i style="background:#A9B0B8"></i>Similar businesses</span></div>
 </div>
-<div style="font-size:13px;font-weight:600">What the numbers are saying</div>
+<div style="font-size:13px;font-weight:600">What to do this week</div>
 <div class="fixes">
 <div class="fix"><span class="num">1</span><span>Most cancellations happen in month two. Add a check-in for members on day 25.</span></div>
 <div class="fix"><span class="num">2</span><span>Members from your YouTube link stay twice as long as ad signups. Shift budget toward video.</span></div>
@@ -251,10 +265,29 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </div>
 </div>
 
+<section class="wrap math">
+<div class="math-head reveal">
+<span class="kicker">The math behind every creator business</span>
+<h2 class="h2">Your revenue is the result of a few numbers you can measure</h2>
+<p class="lead">Strip away the platforms and the jargon and every digital product business works the same way. Improve any one of these numbers and revenue goes up. Improve two or three at once and the gains multiply.</p>
+</div>
+<div class="eq reveal">
+<div class="term"><b>Visitors</b><small>People who reach your page each month</small></div><span class="op" aria-hidden="true">×</span>
+<div class="term"><b>Conversion</b><small>Share of visitors who buy</small></div><span class="op" aria-hidden="true">×</span>
+<div class="term"><b>Price</b><small>What each customer pays per month</small></div><span class="op" aria-hidden="true">×</span>
+<div class="term"><b>Retention</b><small>How many months they stay</small></div><span class="op" aria-hidden="true">=</span>
+<div class="term total"><b>Revenue</b><small>What each month of visitors is worth</small></div>
+</div>
+<div class="calc reveal">
+<div>Example: 2,000 visitors × 3% × $49 × 6 months<b>$17,640</b></div>
+<div class="up">Conversion raised to 4% and retention to 8 months<b>$31,360, nearly double with the same traffic</b></div>
+</div>
+</section>
+
 <section id="how" class="wrap section" style="padding-bottom:0">
 <div class="process-head reveal">
-<h2 class="h2">All your numbers in one place, explained in plain words</h2>
-<p class="lead">Most creators already have the numbers they need. The trouble is that they sit in several different tools, use different terms, and none of them say what the numbers mean. That is the part we handle.</p>
+<h2 class="h2">Your numbers, explained, with a plan to improve them</h2>
+<p class="lead">Most creators already have the data they need. It sits in several different tools, each using its own terms, and none of them say what the numbers mean or what to do about them. We handle both parts.</p>
 </div>
 <div class="timeline" id="timeline">
 <div class="rail"><div class="rail-fill" id="railFill"></div></div>
@@ -295,9 +328,9 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <div class="stage">
 <span class="dot"></span>
 <div class="stage-copy">
-<span class="kicker">Step 3 · Explain</span>
-<h3>Plain advice on what each chart means.</h3>
-<p class="lead">Every chart comes with a short explanation and a suggested next step, written without jargon. The suggestions are ranked by how much they could affect your revenue, so you know where to start.</p>
+<span class="kicker">Step 3 · Advise</span>
+<h3>Specific steps to improve each number.</h3>
+<p class="lead">Every chart comes with a plain explanation and concrete actions to move that number, such as where to shift ad spend, when to check in with members or how to present your annual plan. Actions are ranked by how much they could add to your revenue, so you know where to start.</p>
 </div>
 <div class="card stage-vis">
 <div class="rows">
@@ -423,7 +456,8 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <section class="wrap" style="padding-bottom:104px">
 <h2 class="h2 reveal" style="text-align:center;margin-bottom:40px">Common questions</h2>
 <div class="faq">
-<details><summary>Do I need to know anything about data?<span class="pm" aria-hidden="true">+</span></summary><p>No. Every chart comes with a plain explanation of what it shows and what, if anything, you should do about it.</p></details>
+<details><summary>Do I need to know anything about data?<span class="pm" aria-hidden="true">+</span></summary><p>No. Every chart comes with a plain explanation of what it shows and specific steps to improve it.</p></details>
+<details><summary>Why focus on data at all?<span class="pm" aria-hidden="true">+</span></summary><p>Everything in a digital product business shows up in the numbers, from how people find you to why they cancel. A decision based on those numbers can be measured, tested and repeated. A decision based on a hunch usually can't, and the costly ones tend to show up later as wasted ad spend or a launch that underperforms.</p></details>
 <details><summary>How much of my time does this take?<span class="pm" aria-hidden="true">+</span></summary><p>About 15 minutes to connect your accounts, then a few minutes each Monday to read the report.</p></details>
 <details><summary>Which platforms do you connect to?<span class="pm" aria-hidden="true">+</span></summary><p>Whop and Stripe at launch, with Meta and YouTube ads next. [Update this list as integrations ship.]</p></details>
 <details><summary>How is this different from my Whop or Stripe dashboard?<span class="pm" aria-hidden="true">+</span></summary><p>Those show raw numbers from one platform, in that platform's own terms. This combines all your sources into simple charts and explains what they mean for your business.</p></details>
@@ -436,7 +470,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 <section class="wrap">
 <div class="cta reveal">
-<h2>See how your business is really doing, all in one place.</h2>
+<h2>Base your next decision on your own numbers.</h2>
 <a class="btn" href="#apply">See if you qualify</a>
 </div>
 </section>
