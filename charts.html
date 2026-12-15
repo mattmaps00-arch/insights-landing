@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Data Funnel | Step 2 chart options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Archivo:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12161C;--ink2:#353D47;--mute:#56606A;--bg:#F1F6F5;--line:#DCE4E2;--you:#1F8A5B;--peer:#7A848E;--tint:#DCEFE4;--warn:#B45309;--warnT:#FBEBDC;--good:#14683F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,sans-serif}
+h1,h2,h3{font-family:Archivo,sans-serif;margin:0;letter-spacing:-0.02em}
+.wrap{max-width:1320px;margin:0 auto;padding:56px 32px 96px}
+.intro{max-width:800px;margin-bottom:36px;display:flex;flex-direction:column;gap:10px}
+.intro h1{font-size:44px;font-weight:900}
+.intro p{font-size:18px;line-height:1.6;color:var(--ink2);margin:0}
+.group{font-size:30px;font-weight:900;margin:56px 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:44px 40px}
+.opt{display:flex;flex-direction:column;gap:14px}
+.opt>h2{font-size:21px;font-weight:800}
+.opt>p{margin:-6px 0 0;font-size:15px;line-height:1.5;color:var(--ink2)}
+.num{display:inline-block;background:var(--you);color:#fff;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;margin-right:8px;vertical-align:3px}
+.panel{background:#fff;border:2px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);padding:24px 26px;display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ph h3{font-size:19px;font-weight:800}
+.ex{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--ink2);font-weight:600}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px}
+.status.bad{background:var(--warnT);color:#8A4308}
+.status.ok{background:var(--tint);color:var(--good)}
+.status svg{flex:none}
+.verdict{font-size:15px;color:var(--ink2);line-height:1.5}
+.verdict b{color:var(--ink)}
+[title]{cursor:default}
+/* bars */
+.hbar{display:grid;grid-template-columns:130px 1fr 56px;gap:12px;align-items:center;font-size:14px}
+.track{height:18px;position:relative}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.fill.you{background:var(--you)}.fill.peer{background:var(--peer)}
+.val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.axis{border-left:2px solid var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="intro">
+<h1>Chart options for Step 2</h1>
+<p>Ten ways to show how a creator's numbers compare with similar businesses. All use example data. "You" is always green and "similar creators" is always grey. Whether a number is good or bad is shown with a labelled badge, so it never depends on colour alone. Hover over any bar or dot to see its value.</p>
+</div>
+
+<h2 class="group">One metric compared with similar creators</h2>
+<div class="grid">
+
+<!-- A1 -->
+<div class="opt"><h2><span class="num">1</span>Side-by-side bars</h2><p>The simplest form: your number and the typical number, one bar each, with a one-line verdict.</p>
+<div class="panel">
+<div class="ph"><h3>Monthly churn</h3><span class="ex">Example data</span></div>
+<div class="hbar"><span>You</span><div class="track axis"><div class="fill you" style="width:91%" title="You: 9.1% monthly churn"></div></div><span class="val">9.1%</span></div>
+<div class="hbar"><span>Similar creators</span><div class="track axis"><div class="fill peer" style="width:64%" title="Similar creators: 6.4% monthly churn"></div></div><span class="val">6.4%</span></div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="status bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1 13 12H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 5v3" stroke="currentColor" stroke-width="2"/></svg>Needs attention</span><span class="verdict"><b>2.7 points higher</b> than similar creators. Lower is better.</span></div>
+</div></div>
+
+<!-- A2 -->
+<div class="opt"><h2><span class="num">2</span>Where you sit in the normal range</h2><p>A shaded band shows where the middle half of similar creators land, with a marker for you. Good for showing "normal" as a range rather than one number.</p>
+<div class="panel">
+<div class="ph"><h3>Conversion rate</h3><span class="ex">Example data</span></div>
+<svg viewBox="0 0 480 110" width="100%" role="img" aria-label="Your conversion rate of 3.1% is below the middle half of similar creators, which runs from 3.4% to 5.6%">
+<line x1="10" y1="60" x2="470" y2="60" stroke="#DCE4E2" stroke-width="10" stroke-linecap="round"/>
+<rect x="205" y="52" width="127" height="16" rx="4" fill="#C9D1D6"><title>Middle half of similar creators: 3.4% to 5.6%</title></rect>
+<line x1="269" y1="44" x2="269" y2="76" stroke="#7A848E" stroke-width="3"/><text x="269" y="96" text-anchor="middle" font-size="13" fill="#353D47" font-weight="600">Median 4.5%</text>
+<text x="268" y="36" text-anchor="middle" font-size="12" fill="#56606A">middle half of similar creators</text>
+<g><title>You: 3.1%</title><circle cx="188" cy="60" r="10" fill="#1F8A5B" stroke="#fff" stroke-width="2"/><text x="188" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#12161C">You 3.1%</text></g>
+<text x="10" y="96" font-size="12" fill="#56606A">0%</text><text x="470" y="96" text-anchor="end" font-size="12" fill="#56606A">8%</text>
+</svg>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="status bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1 13 12H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 5v3" stroke="currentColor" stroke-width="2"/></svg>Below normal range</span></div>
+</div></div>
+
+<!-- A3 -->
+<div class="opt"><h2><span class="num">3</span>Spread of similar creators</h2><p>A histogram of what similar creators charge, with your bar highlighted. Shows whether you're typical or an outlier at a glance.</p>
+<div class="panel">
+<div class="ph"><h3>Average order value</h3><span class="ex">Example data</span></div>
+<div class="legend"><span><i style="background:var(--you)"></i>You</span><span><i style="background:#C9D1D6"></i>Similar creators</span></div>
+<svg viewBox="0 0 480 170" width="100%" role="img" aria-label="Histogram of average order value among similar creators. You are in the $40 to $60 band, the most common one.">
+<g font-size="12" fill="#56606A" text-anchor="middle">
+<rect x="14" y="110" width="62" height="30" rx="4" fill="#C9D1D6"><title>Under $20: 8 creators</title></rect><text x="45" y="158">&lt;$20</text>
+<rect x="80" y="64" width="62" height="76" rx="4" fill="#C9D1D6"><title>$20 to $40: 21 creators</title></rect><text x="111" y="158">$20-40</text>
+<rect x="146" y="30" width="62" height="110" rx="4" fill="#1F8A5B"><title>$40 to $60: 30 creators, including you ($49)</title></rect><text x="177" y="158">$40-60</text>
+<rect x="212" y="58" width="62" height="82" rx="4" fill="#C9D1D6"><title>$60 to $80: 23 creators</title></rect><text x="243" y="158">$60-80</text>
+<rect x="278" y="92" width="62" height="48" rx="4" fill="#C9D1D6"><title>$80 to $100: 13 creators</title></rect><text x="309" y="158">$80-100</text>
+<rect x="344" y="114" width="62" height="26" rx="4" fill="#C9D1D6"><title>$100 to $150: 7 creators</title></rect><text x="375" y="158">$100-150</text>
+<rect x="410" y="126" width="62" height="14" rx="4" fill="#C9D1D6"><title>Over $150: 4 creators</title></rect><text x="441" y="158">$150+</text>
+</g>
+<line x1="10" y1="140" x2="476" y2="140" stroke="#12161C" stroke-width="2"/>
+<text x="177" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#12161C">You: $49</text>
+</svg>
+<span class="status ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Typical for your market</span>
+</div></div>
+
+<!-- A4 -->
+<div class="opt"><h2><span class="num">4</span>Headline number with trend</h2><p>One big number, how it compares, and a 12-week line against the typical creator. Best when the trend matters as much as today's value.</p>
+<div class="panel">
+<div class="ph"><h3>Refund rate</h3><span class="ex">Example data</span></div>
+<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><span style="font-family:Archivo,sans-serif;font-size:48px;font-weight:900;line-height:1">2.4%</span><span class="status ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>0.6 points better than similar creators</span></div>
+<svg viewBox="0 0 480 120" width="100%" role="img" aria-label="Over 12 weeks your refund rate fell from 4.1% to 2.4%, while similar creators stayed near 3%">
+<g stroke="#EEF2F1" stroke-width="1"><line x1="0" y1="20" x2="400" y2="20"/><line x1="0" y1="60" x2="400" y2="60"/><line x1="0" y1="100" x2="400" y2="100"/></g>
+<polyline points="0,56 36,54 72,58 109,55 145,57 181,54 218,56 254,55 290,57 327,54 363,56 400,55" fill="none" stroke="#7A848E" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="0,24 36,30 72,28 109,40 145,44 181,52 218,58 254,62 290,70 327,74 363,78 400,82" fill="none" stroke="#1F8A5B" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="400" cy="82" r="5" fill="#1F8A5B" stroke="#fff" stroke-width="2"><title>You this week: 2.4%</title></circle>
+<text x="410" y="86" font-size="13" font-weight="700" fill="#12161C">You 2.4%</text>
+<text x="410" y="59" font-size="13" fill="#353D47">Similar 3.0%</text>
+<text x="0" y="118" font-size="12" fill="#56606A">12 weeks ago</text><text x="400" y="118" text-anchor="end" font-size="12" fill="#56606A">This week</text>
+</svg>
+</div></div>
+
+<!-- A5 -->
+<div class="opt"><h2><span class="num">5</span>Ranking ladder</h2><p>A vertical scale with the top quarter, middle and bottom quarter of similar creators marked, and you placed on it. Reads like a leaderboard.</p>
+<div class="panel">
+<div class="ph"><h3>How long members stay</h3><span class="ex">Example data</span></div>
+<svg viewBox="0 0 480 210" width="100%" role="img" aria-label="Members stay 6.2 months with you, just under the 6.8 month median for similar creators">
+<line x1="150" y1="14" x2="150" y2="196" stroke="#DCE4E2" stroke-width="10" stroke-linecap="round"/>
+<g font-size="14" fill="#353D47">
+<line x1="138" y1="26" x2="162" y2="26" stroke="#7A848E" stroke-width="3"/><text x="128" y="31" text-anchor="end">Top quarter</text><text x="176" y="31" font-weight="700" fill="#12161C">9.0 months</text>
+<line x1="138" y1="96" x2="162" y2="96" stroke="#7A848E" stroke-width="3"/><text x="128" y="91" text-anchor="end">Median</text><text x="176" y="91" font-weight="700" fill="#12161C">6.8 months</text>
+<line x1="138" y1="182" x2="162" y2="182" stroke="#7A848E" stroke-width="3"/><text x="128" y="187" text-anchor="end">Bottom quarter</text><text x="176" y="187" font-weight="700" fill="#12161C">4.1 months</text>
+</g>
+<g><title>You: 6.2 months</title><circle cx="150" cy="115" r="11" fill="#1F8A5B" stroke="#fff" stroke-width="2"/><rect x="250" y="104" width="124" height="26" rx="13" fill="#1F8A5B"/><text x="312" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">You: 6.2 months</text><line x1="164" y1="115" x2="248" y2="117" stroke="#1F8A5B" stroke-width="2"/></g>
+</svg>
+<span class="status bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1 13 12H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 5v3" stroke="currentColor" stroke-width="2"/></svg>Just below the median</span>
+</div></div>
+
+</div>
+
+<h2 class="group">Several metrics at once</h2>
+<div class="grid">
+
+<!-- B1 -->
+<div class="opt"><h2><span class="num">6</span>Paired bars per metric</h2><p>A cleaner version of what's on the page now. Each metric gets a "you" bar and a "similar creators" bar, plus a badge. Each row uses its own scale.</p>
+<div class="panel">
+<div class="ph"><h3>You vs similar creators</h3><span class="ex">Example data</span></div>
+<div class="legend"><span><i style="background:var(--you)"></i>You</span><span><i style="background:var(--peer)"></i>Similar creators</span></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div><div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:6px">Monthly churn <span class="status bad" style="padding:2px 9px;font-size:12px">Behind</span></div>
+<div class="hbar" style="grid-template-columns:1fr 56px"><div class="track axis"><div class="fill you" style="width:91%" title="You: 9.1%"></div></div><span class="val">9.1%</span></div>
+<div class="hbar" style="grid-template-columns:1fr 56px;margin-top:4px"><div class="track axis"><div class="fill peer" style="width:64%" title="Similar creators: 6.4%"></div></div><span class="val">6.4%</span></div></div>
+<div><div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:6px">Trial to paid <span class="status ok" style="padding:2px 9px;font-size:12px">Ahead</span></div>
+<div class="hbar" style="grid-template-columns:1fr 56px"><div class="track axis"><div class="fill you" style="width:97%" title="You: 29%"></div></div><span class="val">29%</span></div>
+<div class="hbar" style="grid-template-columns:1fr 56px;margin-top:4px"><div class="track axis"><div class="fill peer" style="width:87%" title="Similar creators: 26%"></div></div><span class="val">26%</span></div></div>
+<div><div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:6px">Annual plan uptake <span class="status bad" style="padding:2px 9px;font-size:12px">Behind</span></div>
+<div class="hbar" style="grid-template-columns:1fr 56px"><div class="track axis"><div class="fill you" style="width:27%" title="You: 4%"></div></div><span class="val">4%</span></div>
+<div class="hbar" style="grid-template-columns:1fr 56px;margin-top:4px"><div class="track axis"><div class="fill peer" style="width:100%" title="Similar creators: 15%"></div></div><span class="val">15%</span></div></div>
+</div>
+</div></div>
+
+<!-- B2 -->
+<div class="opt"><h2><span class="num">7</span>Scorecard</h2><p>Four tiles, each with your number, the typical number and an Ahead or Behind badge. No chart to read, just the verdicts. The fastest to scan.</p>
+<div class="panel">
+<div class="ph"><h3>Your scorecard</h3><span class="ex">Example data</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div style="border:2px solid var(--ink);border-radius:14px;padding:14px"><div style="font-size:13px;color:var(--mute);font-weight:600">Conversion</div><div style="font-family:Archivo;font-size:30px;font-weight:900">3.1%</div><div style="font-size:13px;color:var(--ink2);margin:2px 0 8px">Similar creators: 4.5%</div><span class="status bad" style="font-size:12px;padding:3px 9px">▼ Behind</span></div>
+<div style="border:2px solid var(--ink);border-radius:14px;padding:14px"><div style="font-size:13px;color:var(--mute);font-weight:600">Average order</div><div style="font-family:Archivo;font-size:30px;font-weight:900">$49</div><div style="font-size:13px;color:var(--ink2);margin:2px 0 8px">Similar creators: $45</div><span class="status ok" style="font-size:12px;padding:3px 9px">▲ Ahead</span></div>
+<div style="border:2px solid var(--ink);border-radius:14px;padding:14px"><div style="font-size:13px;color:var(--mute);font-weight:600">Monthly churn</div><div style="font-family:Archivo;font-size:30px;font-weight:900">9.1%</div><div style="font-size:13px;color:var(--ink2);margin:2px 0 8px">Similar creators: 6.4%</div><span class="status bad" style="font-size:12px;padding:3px 9px">▼ Behind</span></div>
+<div style="border:2px solid var(--ink);border-radius:14px;padding:14px"><div style="font-size:13px;color:var(--mute);font-weight:600">Refund rate</div><div style="font-family:Archivo;font-size:30px;font-weight:900">2.4%</div><div style="font-size:13px;color:var(--ink2);margin:2px 0 8px">Similar creators: 3.0%</div><span class="status ok" style="font-size:12px;padding:3px 9px">▲ Ahead</span></div>
+</div>
+</div></div>
+
+<!-- B3 -->
+<div class="opt"><h2><span class="num">8</span>Percentile rows</h2><p>Every metric on the same 0 to 100 scale, showing what share of similar creators you beat. Different units become comparable, and the middle line marks "average".</p>
+<div class="panel">
+<div class="ph"><h3>How you rank among similar creators</h3><span class="ex">Example data</span></div>
+<svg viewBox="0 0 480 220" width="100%" role="img" aria-label="Your percentile among similar creators: traffic 72nd, conversion 28th, average order 61st, keeping members 34th, refunds 66th">
+<g font-size="14" fill="#12161C" font-weight="600">
+<text x="0" y="30">Traffic</text><text x="0" y="70">Conversion</text><text x="0" y="110">Average order</text><text x="0" y="150">Keeping members</text><text x="0" y="190">Low refunds</text>
+</g>
+<g stroke="#DCE4E2" stroke-width="8" stroke-linecap="round"><line x1="140" y1="25" x2="420" y2="25"/><line x1="140" y1="65" x2="420" y2="65"/><line x1="140" y1="105" x2="420" y2="105"/><line x1="140" y1="145" x2="420" y2="145"/><line x1="140" y1="185" x2="420" y2="185"/></g>
+<line x1="280" y1="10" x2="280" y2="200" stroke="#7A848E" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="280" y="215" text-anchor="middle" font-size="12" fill="#56606A">Median</text><text x="140" y="215" text-anchor="middle" font-size="12" fill="#56606A">0</text><text x="420" y="215" text-anchor="middle" font-size="12" fill="#56606A">100</text>
+<g fill="#1F8A5B" stroke="#fff" stroke-width="2">
+<circle cx="342" cy="25" r="9"><title>Traffic: 72nd percentile</title></circle><circle cx="218" cy="65" r="9"><title>Conversion: 28th percentile</title></circle><circle cx="311" cy="105" r="9"><title>Average order: 61st percentile</title></circle><circle cx="235" cy="145" r="9"><title>Keeping members: 34th percentile</title></circle><circle cx="325" cy="185" r="9"><title>Low refunds: 66th percentile</title></circle>
+</g>
+<g font-size="13" font-weight="700" fill="#12161C"><text x="438" y="30">72nd</text><text x="438" y="70">28th</text><text x="438" y="110">61st</text><text x="438" y="150">34th</text><text x="438" y="190">66th</text></g>
+</svg>
+</div></div>
+
+<!-- B4 -->
+<div class="opt"><h2><span class="num">9</span>Better or worse than typical</h2><p>Bars grow right when you're better than similar creators and left when you're worse, with the gap in percent. Puts the problem areas and strengths side by side.</p>
+<div class="panel">
+<div class="ph"><h3>Compared with similar creators</h3><span class="ex">Example data</span></div>
+<svg viewBox="0 0 480 230" width="100%" role="img" aria-label="Compared with similar creators: traffic 18% better, conversion 31% worse, average order 9% better, keeping members 9% worse, refunds 20% better">
+<text x="150" y="14" font-size="12" fill="#56606A" text-anchor="middle">◀ worse</text><text x="410" y="14" font-size="12" fill="#56606A" text-anchor="middle">better ▶</text>
+<g font-size="14" font-weight="600" fill="#12161C"><text x="0" y="48">Traffic</text><text x="0" y="88">Conversion</text><text x="0" y="128">Average order</text><text x="0" y="168">Keeping members</text><text x="0" y="208">Low refunds</text></g>
+<g>
+<rect x="280" y="34" width="72" height="20" rx="0" fill="#1F8A5B"><title>Traffic: 18% better</title></rect>
+<rect x="156" y="74" width="124" height="20" fill="#B45309"><title>Conversion: 31% worse</title></rect>
+<rect x="280" y="114" width="36" height="20" fill="#1F8A5B"><title>Average order: 9% better</title></rect>
+<rect x="244" y="154" width="36" height="20" fill="#B45309"><title>Keeping members: 9% worse</title></rect>
+<rect x="280" y="194" width="80" height="20" fill="#1F8A5B"><title>Low refunds: 20% better</title></rect>
+</g>
+<line x1="280" y1="24" x2="280" y2="224" stroke="#12161C" stroke-width="2"/>
+<g font-size="13" font-weight="700" fill="#12161C"><text x="358" y="49">+18%</text><text x="150" y="89" text-anchor="end">−31%</text><text x="322" y="129">+9%</text><text x="238" y="169" text-anchor="end">−9%</text><text x="366" y="209">+20%</text></g>
+</svg>
+<div class="legend"><span><i style="background:var(--you)"></i>Better than typical</span><span><i style="background:var(--warn)"></i>Worse than typical</span></div>
+</div></div>
+
+<!-- B5 -->
+<div class="opt"><h2><span class="num">10</span>Your line, step by step</h2><p>Follows the conveyor idea: visitors, then buyers, then members who stay. Each step shows how many make it through, and how that compares with similar creators. Shows exactly where the line leaks.</p>
+<div class="panel">
+<div class="ph"><h3>Where your line slows down</h3><span class="ex">Example data</span></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center">
+<div style="background:var(--you);color:#fff;border-radius:0 6px 6px 0;padding:10px 14px;font-weight:700;width:100%" title="Visitors: 2,140">Visitors · 2,140</div><span></span>
+</div>
+<div style="font-size:13px;color:var(--ink2);padding-left:6px">↓ 3.1% buy <span style="color:var(--mute)">(similar creators: 4.5%)</span> <span class="status bad" style="font-size:12px;padding:2px 9px;margin-left:6px">Biggest leak</span></div>
+<div style="background:var(--you);color:#fff;border-radius:0 6px 6px 0;padding:10px 14px;font-weight:700;width:46%" title="Buyers: 66">Buyers · 66</div>
+<div style="font-size:13px;color:var(--ink2);padding-left:6px">↓ 62% still subscribed after 3 months <span style="color:var(--mute)">(similar creators: 68%)</span></div>
+<div style="background:var(--you);color:#fff;border-radius:0 6px 6px 0;padding:10px 14px;font-weight:700;width:34%;white-space:nowrap" title="Members after 3 months: 41">Members · 41</div>
+<div style="font-size:13px;color:var(--ink2);padding-left:6px">↓ at $49 a month</div>
+<div style="border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font-weight:800;font-family:Archivo;font-size:20px;display:flex;justify-content:space-between;align-items:center">+$2,009 a month <span class="status bad" style="font-family:Figtree;font-size:12px;padding:3px 9px">Could be $3,185 at typical rates</span></div>
+</div>
+</div></div>
+
+</div>
+</div>
+</body>
+</html>
