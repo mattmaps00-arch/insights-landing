@@ -77,7 +77,6 @@ header{position:relative;z-index:20}
 .rail{position:absolute;left:14px;top:0;bottom:0;width:22px;border:2px solid var(--ink);border-top:0;border-bottom:0;border-radius:0;background:#fff;overflow:hidden}
 .rail::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(18,22,28,.22) 0 2px,transparent 2px 14px);animation:railmove 1s linear infinite}
 @keyframes railmove{from{background-position:0 var(--rp,0px)}to{background-position:0 calc(var(--rp,0px) + 14px)}}
-.rider{position:absolute;left:0;top:0;width:16px;height:16px;opacity:0;transition:opacity .25s;z-index:1!important;border-radius:4px;background:var(--amber);border:2px solid var(--ink);z-index:4;transform:translate(-50%,-50%);pointer-events:none}
 .rail-fill{position:absolute;left:0;top:0;width:100%;height:0;background:var(--teal)}
 .stage{position:relative;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start;padding-bottom:96px}
 .stage:last-child{padding-bottom:0}
@@ -123,9 +122,6 @@ header{position:relative;z-index:20}
 .line4 .over{z-index:2;pointer-events:none}
 .belt-ridges{animation:beltmove 1s linear infinite}
 @keyframes beltmove{from{stroke-dashoffset:var(--o,0px)}to{stroke-dashoffset:calc(var(--o,0px) - 14px)}}
-.lb{position:absolute;top:0;left:0;width:16px;height:16px;border-radius:4px;border:2px solid var(--ink);offset-path:path('M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420');offset-rotate:0deg;animation:lbmove 10s linear infinite,lbcol 10s steps(1) infinite;z-index:1}
-@keyframes lbmove{0%{offset-distance:0%;opacity:0}2%{opacity:1}97%{opacity:1}100%{offset-distance:100%;opacity:0}}
-@keyframes lbcol{0%{background:#C9D1D6}11.9%{background:var(--teal)}26.6%{background:var(--amber)}64.5%{background:var(--teal)}}
 .beam{animation:beam 1.4s ease-in-out infinite alternate}
 .mlight{animation:mblink 1.2s steps(1) infinite}
 @keyframes mblink{50%{fill:#2BA572}}
@@ -189,6 +185,8 @@ header{position:relative;z-index:20}
 .price .was{font-family:Archivo,sans-serif;font-size:24px;font-weight:800;color:var(--mute);margin-right:10px;text-decoration-thickness:3px;text-decoration-color:#B45309}
 .founding{display:flex;flex-direction:column;gap:6px;background:var(--amberT);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--ink2);margin-top:-6px}
 .ftag{align-self:flex-start;font-size:12px;font-weight:800;color:#8A4308;text-transform:uppercase;letter-spacing:.05em}
+.bx{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:4px;border:2px solid var(--ink);box-sizing:border-box;pointer-events:none;display:none;will-change:transform}
+#flowBoxes{position:absolute;left:0;top:0;z-index:1;pointer-events:none}
 /* connector */
 .connector{position:relative;z-index:0;height:250px;margin-top:0}
 .connector svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -277,7 +275,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 .nav-links a.txt{display:none}.timeline{padding-left:52px}.rail{left:4px}.dot{left:-55px}.stage h3{font-size:26px}
 .bench-row{grid-template-columns:96px 1fr 40px}
 }
-@media (prefers-reduced-motion:reduce){.lb{display:none}*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.fix,.reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bx{display:none!important}*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.fix,.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -293,7 +291,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </header>
 
 <main>
-<span class="rider" id="rider" aria-hidden="true"></span>
+<div id="flowBoxes" aria-hidden="true"></div>
 <svg class="flow" id="flow" aria-hidden="true"><path id="flowOut" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/><path id="flowBg" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path id="flowFill" fill="none" stroke="#1F8A5B" stroke-width="18" stroke-linejoin="round"/><path id="flowRidge" class="belt-ridges" fill="none" stroke="rgba(18,22,28,.22)" stroke-width="18" stroke-dasharray="2 12" stroke-linejoin="round"/></svg>
 <section class="wrap hero">
 <div class="hero-copy">
@@ -310,9 +308,9 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <svg viewBox="0 0 520 420" aria-hidden="true">
 <path d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/>
 <path d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+<path id="heroFill" d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="#1F8A5B" stroke-width="18"/>
 <path id="heroRidge" class="belt-ridges" d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="rgba(18,22,28,.25)" stroke-width="18" stroke-dasharray="2 12"/>
 </svg>
-<span class="lb"></span><span class="lb" style="animation-delay:-2.5s,-2.5s"></span><span class="lb" style="animation-delay:-5s,-5s"></span><span class="lb" style="animation-delay:-7.5s,-7.5s"></span>
 <svg class="over" viewBox="0 0 520 420" aria-hidden="true"><g><rect x="12" y="60" width="14" height="22" rx="3" fill="#fff" stroke="#12161C" stroke-width="2.5"/><rect x="2" y="78" width="64" height="76" rx="10" fill="#fff" stroke="#12161C" stroke-width="2.5"/><rect x="58" y="104" width="10" height="28" rx="2" fill="#12161C"/><circle class="mlight" cx="18" cy="96" r="5" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><circle class="mlight" style="animation-delay:-.4s" cx="34" cy="96" r="5" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><g transform="translate(30 132)"><circle r="10" fill="#fff" stroke="#12161C" stroke-width="2.5"/><g class="mgear"><path d="M0 -10V10M-10 0H10M-7 -7L7 7M-7 7L7 -7" stroke="#12161C" stroke-width="2"/></g><circle r="3" fill="#12161C"/></g></g><path d="M142 131 V80 Q142 68 154 68 H186 Q198 68 198 80 V131" fill="none" stroke="#12161C" stroke-width="3"/><rect x="150" y="62" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M161 74 L148 129 H192 L179 74 Z" fill="#2BA572"/><path d="M302 131 V80 Q302 68 314 68 H346 Q358 68 358 80 V131" fill="none" stroke="#12161C" stroke-width="3"/><rect x="310" y="62" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M321 74 L308 129 H352 L339 74 Z" fill="#2BA572"/><path d="M252 249 V198 Q252 186 264 186 H296 Q308 186 308 198 V249" fill="none" stroke="#12161C" stroke-width="3"/><rect x="260" y="180" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M271 192 L258 247 H302 L289 192 Z" fill="#2BA572"/></svg>
 <div class="scard" style="left:103px;top:2px"><small>Step 1 · Traffic</small><b>2,140</b></div>
 <div class="scard warn" style="left:263px;top:2px"><small>Step 2 · Conversion</small><b>3.1%</b></div>
@@ -339,7 +337,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <p class="lead">Most creators already have the data they need. It sits in several different tools, each using its own terms, and none of them say what the numbers mean or what to do about them. We handle both parts.</p>
 </div>
 <div class="timeline" id="timeline">
-<div class="rail"><div class="rail-fill" id="railFill"></div></div><span class="rider" id="rider2" aria-hidden="true"></span>
+<div class="rail"><div class="rail-fill" id="railFill"></div></div>
 
 <div class="stage">
 <span class="dot"><svg viewBox="0 0 36 36" aria-hidden="true"><line x1="18" y1="6" x2="18" y2="30" stroke="#12161C" stroke-width="2"/><line x1="6" y1="18" x2="30" y2="18" stroke="#12161C" stroke-width="2"/><circle cx="18" cy="18" r="3" fill="#12161C"/></svg></span>
@@ -516,10 +514,14 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 <script>
 (function(){
+// where the front of the green fill sits on screen: the start of the top belt, or 60% down on short screens
+var line4=document.getElementById('line4');
+function heroStartPage(){var lr=line4.getBoundingClientRect();return lr.top+118*(lr.width/520)+window.scrollY;}
+function markC(){return Math.min(heroStartPage(),window.innerHeight*0.6);}
 // timeline fill on scroll
 var tl=document.getElementById('timeline'),fill=document.getElementById('railFill'),stages=tl.querySelectorAll('.stage');
 function onScroll(){
-  var r=tl.getBoundingClientRect(),vh=window.innerHeight,mark=vh*0.6;
+  var r=tl.getBoundingClientRect(),mark=markC();
   var p=Math.min(1,Math.max(0,(mark-r.top)/r.height));
   fill.style.height=(p*100)+'%';
   stages.forEach(function(s){var d=s.querySelector('.dot').getBoundingClientRect();s.classList.toggle('on',d.top<mark);});
@@ -533,7 +535,7 @@ function layoutConn(){
   cLen=cFill.getTotalLength();cFill.style.strokeDasharray=cLen;
 }
 function onConn(){
-  var r=conn.getBoundingClientRect(),mark=window.innerHeight*0.6,p=Math.min(1,Math.max(0,(mark-r.top)/r.height));
+  var r=conn.getBoundingClientRect(),mark=markC(),p=Math.min(1,Math.max(0,(mark-r.top)/r.height));
   cFill.style.strokeDashoffset=cLen*(1-p);['endLight1','endLight2','endLight3'].forEach(function(id,i){document.getElementById(id).setAttribute('fill',p>=0.98?(i===1?'#C2620E':'#2BA572'):'#DCE4E2');});
 }
 layoutConn();
@@ -561,9 +563,11 @@ function syncRidges(){
   document.getElementById('connRidge').style.setProperty('--o',mod(Lh+fLen+railH)+'px');
 }
 function onFlow(){
-  var m=window.scrollY+window.innerHeight*0.6,best=0;
+  var m=window.scrollY+markC(),best=0;
   for(var k=0;k<pts.length;k++){if(pts[k][1]<=m)best=pts[k][0];else if(pts[k][1]>m+1&&k>0&&pts[k-1][1]<pts[k][1])break;}
   fFill.style.strokeDashoffset=fLen-best;fBest=best;
+  var hf=document.getElementById('heroFill'),hL=hf.getTotalLength(),hs=heroStartPage(),fsY=fstart.getBoundingClientRect().top+window.scrollY,f=Math.min(1,Math.max(0,(m-hs)/Math.max(1,fsY-hs)));
+  hf.style.strokeDasharray=hL;hf.style.strokeDashoffset=hL*(1-f);
 }
 layoutFlow();onFlow();
 window.addEventListener('scroll',onFlow,{passive:true});
@@ -571,23 +575,35 @@ window.addEventListener('resize',function(){layoutFlow();onFlow();});
 window.addEventListener('load',function(){layoutFlow();onFlow();});
 if(document.fonts)document.fonts.ready.then(function(){layoutFlow();onFlow();layoutConn();onConn();});
 
-// box riding at the front of the green fill along the whole belt
-var rider=document.getElementById('rider'),rider2=document.getElementById('rider2');
-function placeRider(){
-  var sx=window.scrollX,sy=window.scrollY,m=sy+window.innerHeight*0.6,rr=rail.getBoundingClientRect(),x,y;
-  var rTop=rr.top+sy,rBot=rr.bottom+sy;
-  if(m<rTop&&fLen){var pt=fFill.getPointAtLength(fBest);x=pt.x;y=pt.y;}
-  else if(m<rBot){x=rr.left+rr.width/2+sx;y=m;}
-  else{var cr=conn.getBoundingClientRect(),q=Math.min(1,Math.max(0,(window.innerHeight*0.6-cr.top)/cr.height)),cp=cFill.getPointAtLength(cLen*q*0.97);x=cr.left+cp.x+sx;y=cr.top+cp.y+sy;}
-  var cq=conn.getBoundingClientRect(),done=(window.innerHeight*0.6-cq.top)/cq.height>=0.97,onRail=m>=rTop&&m<rBot,moved=(m>=rTop)||fBest>4,show=moved&&!done;
-  rider.style.left=x+'px';rider.style.top=y+'px';rider.style.opacity=(show&&!onRail)?1:0;
-  var tr=tl.getBoundingClientRect();rider2.style.left=(rr.left+rr.width/2-tr.left)+'px';rider2.style.top=(m-(tr.top+sy))+'px';rider2.style.opacity=(show&&onRail)?1:0;
-}
-placeRider();
-window.addEventListener('scroll',placeRider,{passive:true});
-window.addEventListener('resize',placeRider);
-window.addEventListener('load',placeRider);
-if(document.fonts)document.fonts.ready.then(placeRider);
+// boxes travel the whole belt on a loop: top belt, down the page, past every step, into the end machine
+(function(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var hr=document.getElementById('heroRidge'),flowLayer=document.getElementById('flowBoxes'),over=line4.querySelector('.over'),pool=[],MAX=40;
+  for(var i=0;i<MAX;i++){
+    var b={};
+    ['h','f','r','c'].forEach(function(k){var e=document.createElement('span');e.className='bx';b[k]=e;});
+    line4.insertBefore(b.h,over);flowLayer.appendChild(b.f);tl.appendChild(b.r);conn.appendChild(b.c);
+    pool.push(b);
+  }
+  var cols=['#C9D1D6','#1F8A5B','#C2620E','#1F8A5B'];
+  function heroCol(fr){return fr<0.119?cols[0]:fr<0.266?cols[1]:fr<0.645?cols[2]:cols[3];}
+  function put(e,x,y,col){e.style.display='block';e.style.transform='translate('+(x-8)+'px,'+(y-8)+'px)';if(e._c!==col){e.style.background=col;e._c=col;}}
+  function hide(e){if(e.style.display!=='none')e.style.display='none';}
+  function frame(t){
+    var Lh=hr.getTotalLength(),Lf=fLen,Lr=rail.offsetHeight,Lc=Math.max(0,cLen-4),total=Lh+Lf+Lr+Lc;
+    var v=Lh/10,gap=v*2.5,n=Math.min(MAX,Math.ceil(total/gap)+1),cyc=n*gap,T=t/1000;
+    for(var i=0;i<MAX;i++){
+      var b=pool[i],g=i<n?((v*T+i*gap)%cyc):Infinity,p;
+      if(g<Lh){p=hr.getPointAtLength(g);put(b.h,p.x,p.y,heroCol(g/Lh));hide(b.f);hide(b.r);hide(b.c);}
+      else if(g<Lh+Lf){p=fFill.getPointAtLength(g-Lh);put(b.f,p.x,p.y,cols[3]);hide(b.h);hide(b.r);hide(b.c);}
+      else if(g<Lh+Lf+Lr){put(b.r,rail.offsetLeft+rail.offsetWidth/2,rail.offsetTop+(g-Lh-Lf),cols[3]);hide(b.h);hide(b.f);hide(b.c);}
+      else if(g<total){p=cFill.getPointAtLength(g-Lh-Lf-Lr);put(b.c,p.x,p.y,cols[3]);hide(b.h);hide(b.f);hide(b.r);}
+      else{hide(b.h);hide(b.f);hide(b.r);hide(b.c);}
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
 // center the application box when jumping to it
 document.querySelectorAll('a[href="#apply"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.querySelector('.apply').scrollIntoView({behavior:'smooth',block:'center'});});});
 
