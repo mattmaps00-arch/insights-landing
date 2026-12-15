@@ -176,6 +176,16 @@ header{position:relative;z-index:20}
 .col.before span{color:#A9B0B8}
 .mchart .lbl{left:0;right:0;display:flex;justify-content:center;gap:22px}
 .mchart .lbl i{font-style:normal;width:44px;text-align:center}
+.buy{flex:1 1 420px;min-width:0;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--teal);padding:32px;display:flex;flex-direction:column;gap:20px}
+.buy-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.plan{font-family:Archivo,sans-serif;font-size:24px;font-weight:800}
+.price b{font-family:Archivo,sans-serif;font-size:40px;font-weight:900}
+.price small{font-size:16px;color:var(--mute);margin-left:4px}
+.incl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.incl li{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.4}
+.incl li::before{content:'✓';flex:none;width:22px;height:22px;border-radius:11px;background:var(--tint);color:var(--good,#14683F);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.buy-btn{text-align:center;font-size:19px}
+.buy-note{margin:-8px 0 0;text-align:center;font-size:13px;color:var(--mute)}
 /* connector */
 .connector{position:relative;z-index:0;height:250px;margin-top:0}
 .connector svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -274,7 +284,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <a href="#" class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M8.6 12 H23.4 L18 19 V27 L14 29 V19 Z" fill="#1F8A5B"/><path d="M3 4 H29 L18 19 V27 L14 29 V19 Z" fill="none" stroke="#12161C" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11" cy="8" r="1.6" fill="#12161C"/><circle cx="17" cy="7.6" r="1.6" fill="#12161C"/><circle cx="22" cy="8.4" r="1.6" fill="#12161C"/></svg>Data <span style="color:var(--teal);margin-left:-6px">Funnel</span></a>
 <nav class="nav-links">
 <a class="txt" href="#how">How it works</a>
-<a class="btn btn-primary" href="#apply" style="padding:11px 22px;font-size:16px;box-shadow:0 4px 0 var(--ink)">See if you qualify</a>
+<a class="btn btn-primary" href="#apply" style="padding:11px 22px;font-size:16px;box-shadow:0 4px 0 var(--ink)">Get started</a>
 </nav>
 </div>
 </header>
@@ -288,7 +298,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <h1>Your data analysis tool, <em>showing the full picture</em></h1>
 <p class="lead">All of your business metrics packaged into one dashboard with clear steps to improve them.</p>
 <div class="hero-cta">
-<a class="btn btn-primary" href="#apply">See if you qualify</a>
+<a class="btn btn-primary" href="#apply">Get started</a>
 <a class="btn btn-ghost" href="#how">See how it works</a>
 </div>
 </div>
@@ -445,52 +455,6 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 
 
-<section id="apply" class="wrap" style="padding-bottom:104px">
-<div class="apply">
-<div class="apply-copy">
-<h2>Want to be in the first group?</h2>
-<p>We are taking a small number of digital product creators for the pilot. Pilot members get [YOUR PILOT OFFER] in exchange for honest feedback. Tell us a little about your business and we will get back to you the same day.</p>
-<span class="note">Two short steps</span>
-</div>
-<form class="form" id="applyForm" novalidate>
-<div class="step-label" id="stepLabel">Step 1 of 2</div>
-<div class="prog"><span id="progBar"></span></div>
-<div class="step1" id="step1">
-<h3>Your details</h3>
-<p class="sub" style="margin:6px 0 18px">We only use this to follow up about your application.</p>
-<div class="grid2">
-<label class="f">Full name<input type="text" name="name" required autocomplete="name"></label>
-<label class="f">Email<input type="email" name="email" required autocomplete="email"></label>
-<label class="f">Discord or phone (optional)<input type="text" name="contact"></label>
-<label class="f">Link to your store or product page<input type="url" name="url" placeholder="whop.com/yourname"></label>
-</div>
-</div>
-<div class="step2" id="step2">
-<h3>Your business</h3>
-<p class="sub" style="margin:6px 0 18px">This helps us check the pilot is a good fit.</p>
-<fieldset style="margin-bottom:20px"><legend>Where do you sell?</legend>
-<div class="opts">
-<label class="opt"><input type="radio" name="platform" value="whop">Whop</label>
-<label class="opt"><input type="radio" name="platform" value="stripe">Stripe directly</label>
-<label class="opt"><input type="radio" name="platform" value="other">Somewhere else</label>
-</div></fieldset>
-<fieldset><legend>Monthly revenue</legend>
-<div class="opts">
-<label class="opt"><input type="radio" name="rev" value="u5">Under $5K/month</label>
-<label class="opt"><input type="radio" name="rev" value="5-20">$5K to $20K/month</label>
-<label class="opt"><input type="radio" name="rev" value="20-100">$20K to $100K/month</label>
-<label class="opt"><input type="radio" name="rev" value="100+">Over $100K/month</label>
-</div></fieldset>
-</div>
-<div class="done" id="done"><h3>Thanks, we got it.</h3><p class="sub" style="margin-top:8px">[Placeholder: form is not connected to anything yet.]</p></div>
-<div class="form-actions" id="actions">
-<button type="button" class="btn btn-ghost" id="backBtn" style="display:none">Back</button>
-<button type="button" class="btn btn-primary" id="nextBtn">Continue</button>
-</div>
-</form>
-</div>
-</section>
-
 <section class="wrap" style="padding-bottom:104px">
 <h2 class="h2 reveal" style="text-align:center;margin-bottom:40px">Common questions</h2>
 <div class="faq">
@@ -502,14 +466,38 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <details><summary>Who is this a good fit for?<span class="pm" aria-hidden="true">+</span></summary><p>[Placeholder: for example, digital product creators with at least [MINIMUM REVENUE] in monthly sales.]</p></details>
 <details><summary>Who is this not for?<span class="pm" aria-hidden="true">+</span></summary><p>[Placeholder: for example, businesses that have not made their first sale yet.]</p></details>
 <details><summary>Who can see my data?<span class="pm" aria-hidden="true">+</span></summary><p>Only you. Benchmarks use anonymized totals, and no other customer can see your business or your numbers.</p></details>
-<details><summary>What does it cost?<span class="pm" aria-hidden="true">+</span></summary><p>[YOUR PRICE] per month after the pilot. You can cancel at any time.</p></details>
+<details><summary>What does it cost?<span class="pm" aria-hidden="true">+</span></summary><p>[YOUR PRICE] per month. You can cancel at any time.</p></details>
 </div>
 </section>
+
+<section id="apply" class="wrap" style="padding-bottom:104px">
+<div class="apply">
+<div class="apply-copy">
+<h2>Start seeing the full picture</h2>
+<p>Connect your platforms in about 15 minutes and get your dashboard, your comparisons with similar creators, and your ranked areas to improve straight away.</p>
+<span class="note">Cancel any time</span>
+</div>
+<div class="buy">
+<div class="buy-top"><span class="plan">Data Funnel</span><span class="price"><b>[YOUR PRICE]</b><small>/month</small></span></div>
+<ul class="incl">
+<li>Connects to the platforms you already use</li>
+<li>Every metric in simple charts</li>
+<li>Comparisons with similar creators</li>
+<li>Your bottleneck and top areas to improve</li>
+<li>A personalized AI that knows your data</li>
+</ul>
+<a class="btn btn-primary buy-btn" href="[CHECKOUT LINK]">Get started</a>
+<p class="buy-note">Secure checkout. Cancel any time.</p>
+</div>
+</div>
+</section>
+
+
 
 <section class="wrap">
 <div class="cta reveal">
 <h2>Base your next decision on your own numbers.</h2>
-<a class="btn" href="#apply">See if you qualify</a>
+<a class="btn" href="#apply">Get started</a>
 </div>
 </section>
 </main>
@@ -608,14 +596,6 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){
 });},{threshold:.3});
 document.querySelectorAll('.stage-vis,#band .metric,.reveal').forEach(function(el){io.observe(el);});
 
-// two-step form
-var step=1,s1=document.getElementById('step1'),s2=document.getElementById('step2'),next=document.getElementById('nextBtn'),back=document.getElementById('backBtn'),bar=document.getElementById('progBar'),lab=document.getElementById('stepLabel'),form=document.getElementById('applyForm');
-function show(){s1.style.display=step===1?'block':'none';s2.style.display=step===2?'block':'none';back.style.display=step===2?'inline-block':'none';next.textContent=step===2?'Send application':'Continue';bar.style.width=step===1?'50%':'100%';lab.textContent='Step '+step+' of 2';}
-next.addEventListener('click',function(){
-  if(step===1){var bad=[].filter.call(s1.querySelectorAll('input[required]'),function(i){return !i.checkValidity();});if(bad.length){bad[0].reportValidity();return;}step=2;show();}
-  else{s2.style.display='none';document.getElementById('actions').style.display='none';lab.style.display='none';document.getElementById('done').style.display='block';}
-});
-back.addEventListener('click',function(){step=1;show();});
 })();
 </script>
 </body>
