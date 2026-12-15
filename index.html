@@ -146,7 +146,8 @@ header{position:relative;z-index:20}
 .connects .sub{font-size:15px;color:var(--mute);margin:0 0 20px}
 .connects .pills{display:flex;flex-wrap:wrap;gap:12px}
 .cpill{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:999px;padding:6px 16px 6px 6px;box-shadow:0 3px 0 var(--ink);background:#fff;font-weight:700;font-size:15px}
-.clogo{width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--mute);background:var(--bg);border:1.5px dashed #A9B0B8}
+.clogo{flex:none;width:34px;height:34px;border-radius:17px;overflow:hidden;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center}
+.clogo img{width:100%;height:100%;object-fit:cover;display:block}
 .cpill.more{box-shadow:none;border-style:dashed;padding:6px 16px;color:var(--mute)}
 .okbadge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--tint);color:#14683F;margin-top:8px}
 .focus-list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
@@ -354,13 +355,13 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <h4>Connects to</h4>
 <p class="sub">Link your accounts in about 15 minutes.</p>
 <div class="pills">
-<span class="cpill"><span class="clogo" data-logo="whop">logo</span>Whop</span>
-<span class="cpill"><span class="clogo" data-logo="stripe">logo</span>Stripe</span>
-<span class="cpill"><span class="clogo" data-logo="meta-ads">logo</span>Meta Ads</span>
-<span class="cpill"><span class="clogo" data-logo="youtube">logo</span>YouTube</span>
-<span class="cpill"><span class="clogo" data-logo="google-analytics">logo</span>Google Analytics</span>
-<span class="cpill"><span class="clogo" data-logo="shopify">logo</span>Shopify</span>
-<span class="cpill"><span class="clogo" data-logo="skool">logo</span>Skool</span>
+<span class="cpill"><span class="clogo" data-logo="whop"><img src="/logos/whop.png" alt="" width="34" height="34" loading="lazy"></span>Whop</span>
+<span class="cpill"><span class="clogo" data-logo="stripe"><img src="/logos/stripe.png" alt="" width="34" height="34" loading="lazy"></span>Stripe</span>
+<span class="cpill"><span class="clogo" data-logo="meta-ads"><img src="/logos/meta-ads.png" alt="" width="34" height="34" loading="lazy"></span>Meta Ads</span>
+<span class="cpill"><span class="clogo" data-logo="youtube"><img src="/logos/youtube.png" alt="" width="34" height="34" loading="lazy"></span>YouTube</span>
+<span class="cpill"><span class="clogo" data-logo="google-analytics"><img src="/logos/google-analytics.png" alt="" width="34" height="34" loading="lazy"></span>Google Analytics</span>
+<span class="cpill"><span class="clogo" data-logo="shopify"><img src="/logos/shopify.png" alt="" width="34" height="34" loading="lazy"></span>Shopify</span>
+<span class="cpill"><span class="clogo" data-logo="skool"><img src="/logos/skool.png" alt="" width="34" height="34" loading="lazy"></span>Skool</span>
 <span class="cpill more">+ more coming</span>
 </div>
 </div>
