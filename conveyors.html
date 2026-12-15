@@ -56,7 +56,7 @@ h1,h2{font-family:Archivo,sans-serif;margin:0;letter-spacing:-0.02em}
 /* 3: stat cards pass under a scanner and get checked */
 .v3 .card{top:192px;left:10px;animation:v3move 9s linear infinite,v3state 9s steps(1) infinite;min-width:104px}
 .v3 .card i{font-style:normal;position:absolute;right:-9px;top:-9px;width:22px;height:22px;border-radius:11px;background:var(--g);border:2px solid var(--ink);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;animation:v3check 9s steps(1) infinite}
-@keyframes v3move{0%{transform:translateX(0);opacity:0}5%{opacity:1}92%{opacity:1}100%{transform:translateX(400px);opacity:0}}
+@keyframes v3move{0%{transform:translateX(0);opacity:0}5%{opacity:1}92%{opacity:1}100%{transform:translateX(390px);opacity:0}}
 @keyframes v3state{0%{border-color:#A9B0B8;box-shadow:0 3px 0 #A9B0B8}52%{border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}}
 @keyframes v3check{0%{opacity:0}52%{opacity:1}}
 .v3 .card b{animation:v3b 9s steps(1) infinite}
@@ -155,9 +155,8 @@ h1,h2{font-family:Archivo,sans-serif;margin:0;letter-spacing:-0.02em}
 <g class="spin"><circle cx="468" cy="298" r="12" fill="#fff" stroke="#12161C" stroke-width="2.5"/><path d="M468 288V308M458 298H478" stroke="#12161C" stroke-width="2"/></g>
 </svg>
 <div class="card"><small>Visitors</small><b>2,140</b><i>✓</i></div>
-<div class="card" style="animation-delay:-2.25s,-2.25s"><small>Conversion</small><b>3.1%</b><i style="animation-delay:-2.25s">✓</i></div>
-<div class="card" style="animation-delay:-4.5s,-4.5s"><small>Churn</small><b>9.1%</b><i style="animation-delay:-4.5s">✓</i></div>
-<div class="card" style="animation-delay:-6.75s,-6.75s"><small>Ad spend</small><b>$1,840</b><i style="animation-delay:-6.75s">✓</i></div>
+<div class="card" style="animation-delay:-3s,-3s"><small>Conversion</small><b>3.1%</b><i style="animation-delay:-3s">✓</i></div>
+<div class="card" style="animation-delay:-6s,-6s"><small>Churn</small><b>9.1%</b><i style="animation-delay:-6s">✓</i></div>
 <span class="note" style="left:20px;top:330px">unmeasured</span>
 <span class="note" style="left:400px;top:330px">measured</span>
 </div></div>
@@ -194,7 +193,7 @@ h1,h2{font-family:Archivo,sans-serif;margin:0;letter-spacing:-0.02em}
 <g transform="translate(190 160)"><path d="M-26 0 A26 26 0 0 1 26 0" fill="none" stroke="#DCE4E2" stroke-width="8"/><path d="M-26 0 A26 26 0 0 1 8 -25" fill="none" stroke="#1F8A5B" stroke-width="8"/><line class="needle" x1="0" y1="0" x2="0" y2="-22" stroke="#12161C" stroke-width="3" stroke-linecap="round"/><circle r="4" fill="#12161C"/><text y="20" text-anchor="middle" font-family="Figtree" font-size="10" font-weight="700">Visitors</text></g>
 <g transform="translate(255 160)"><path d="M-26 0 A26 26 0 0 1 26 0" fill="none" stroke="#DCE4E2" stroke-width="8"/><path d="M-26 0 A26 26 0 0 1 -12 -23" fill="none" stroke="#C2620E" stroke-width="8"/><line class="needle" style="animation-delay:-.8s" x1="0" y1="0" x2="0" y2="-22" stroke="#12161C" stroke-width="3" stroke-linecap="round"/><circle r="4" fill="#12161C"/><text y="20" text-anchor="middle" font-family="Figtree" font-size="10" font-weight="700">Conversion</text></g>
 <g transform="translate(320 160)"><path d="M-26 0 A26 26 0 0 1 26 0" fill="none" stroke="#DCE4E2" stroke-width="8"/><path d="M-26 0 A26 26 0 0 1 20 -17" fill="none" stroke="#1F8A5B" stroke-width="8"/><line class="needle" style="animation-delay:-1.6s" x1="0" y1="0" x2="0" y2="-22" stroke="#12161C" stroke-width="3" stroke-linecap="round"/><circle r="4" fill="#12161C"/><text y="20" text-anchor="middle" font-family="Figtree" font-size="10" font-weight="700">Retention</text></g>
-<rect x="176" y="208" width="158" height="24" rx="6" fill="#DCEFE4" stroke="#12161C" stroke-width="2"/><text x="255" y="224" text-anchor="middle" font-family="Figtree" font-size="11" font-weight="700">Conversion below similar creators</text>
+<rect x="164" y="204" width="182" height="40" rx="6" fill="#DCEFE4" stroke="#12161C" stroke-width="2"/><text text-anchor="middle" font-family="Figtree" font-size="11" font-weight="700"><tspan x="255" y="220">Conversion is below</tspan><tspan x="255" y="235">similar creators</tspan></text>
 <rect x="14" y="282" width="440" height="28" rx="14" fill="#fff" stroke="#12161C" stroke-width="2.5"/>
 <line class="ridges" x1="28" y1="296" x2="440" y2="296" stroke="rgba(18,22,28,.28)" stroke-width="16" stroke-dasharray="2 12"/>
 <rect x="150" y="276" width="210" height="40" fill="#fff" stroke="#12161C" stroke-width="2.5"/>
@@ -205,7 +204,7 @@ h1,h2{font-family:Archivo,sans-serif;margin:0;letter-spacing:-0.02em}
 <span class="raw"></span><span class="raw" style="animation-delay:-1.2s"></span><span class="raw" style="animation-delay:-2.4s"></span>
 <span class="pkg"></span><span class="pkg" style="animation-delay:-1.2s"></span><span class="pkg" style="animation-delay:-2.4s"></span>
 <span class="note" style="left:14px;top:236px">raw numbers</span>
-<span class="note" style="left:420px;top:268px">your report</span>
+<span class="note" style="left:400px;top:222px">your report</span>
 </div></div>
 </div>
 
