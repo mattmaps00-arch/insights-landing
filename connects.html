@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Data Funnel | "Connects to" options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Archivo:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12161C;--ink2:#353D47;--mute:#56606A;--bg:#F1F6F5;--line:#DCE4E2;--g:#1F8A5B;--g2:#2BA572;--tint:#DCEFE4;--amber:#C2620E;--amberT:#FBEBDC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,sans-serif}
+h1,h2,h3{font-family:Archivo,sans-serif;margin:0;letter-spacing:-0.02em}
+.wrap{max-width:1320px;margin:0 auto;padding:56px 32px 96px}
+.intro{max-width:780px;margin-bottom:40px;display:flex;flex-direction:column;gap:10px}
+.intro h1{font-size:44px;font-weight:900}
+.intro p{font-size:18px;line-height:1.6;color:var(--ink2);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(540px,1fr));gap:48px 40px}
+.opt{display:flex;flex-direction:column;gap:14px}
+.opt-head h2{font-size:22px;font-weight:800}
+.opt-head p{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--ink2)}
+.num{display:inline-block;background:var(--g);color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;margin-right:8px;vertical-align:3px}
+/* the box style used on the main page */
+.panel{background:#fff;border:2px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);padding:28px}
+.panel h3{font-size:26px;font-weight:800;margin-bottom:6px}
+.panel .sub{font-size:15px;color:var(--mute);margin:0 0 20px}
+/* logo placeholder: swap the inner text for the platform's official logo file */
+.logo{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--ink2);background:var(--bg);border:1.5px dashed #A9B0B8;border-radius:10px}
+.tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.tag.live{background:var(--tint);color:#14683F}
+.tag.soon{background:var(--amberT);color:#8A4308}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+
+/* 1 grid of tiles */
+.d1 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.d1 .tile{border:2px solid var(--ink);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff}
+.d1 .tile .logo{width:100%;height:54px}
+.d1 .tile span{font-size:13px;font-weight:600}
+.d1 .tile.more{border-style:dashed;justify-content:center;color:var(--mute);font-weight:700;font-size:14px}
+
+/* 2 pills */
+.d2 .pills{display:flex;flex-wrap:wrap;gap:12px}
+.d2 .pill{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:999px;padding:6px 16px 6px 6px;box-shadow:0 3px 0 var(--ink);background:#fff;font-weight:700;font-size:15px}
+.d2 .pill .logo{width:34px;height:34px;border-radius:17px;font-size:9px}
+.d2 .pill.more{box-shadow:none;border-style:dashed;padding:6px 16px;color:var(--mute)}
+
+/* 3 hub */
+.d3 .hub{position:relative;height:300px}
+.d3 svg{position:absolute;inset:0;width:100%;height:100%}
+.d3 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:60px;background:var(--g);color:#fff;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;font-family:Archivo,sans-serif;font-weight:800;font-size:17px;line-height:1.1}
+.d3 .node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.d3 .node .logo{width:64px;height:64px;border-radius:32px;border:2px solid var(--ink);border-style:solid;background:#fff;font-size:10px}
+.d3 .node span{font-size:13px;font-weight:700}
+.d3 .flowdot{animation:pulse 2s linear infinite}
+@keyframes pulse{to{stroke-dashoffset:-20}}
+
+/* 4 list */
+.d4 .rows{display:flex;flex-direction:column}
+.d4 .row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.d4 .row:last-child{border-bottom:0}
+.d4 .row .logo{width:44px;height:44px;flex:none;font-size:9px}
+.d4 .row div{flex:1;display:flex;flex-direction:column}
+.d4 .row b{font-size:16px}
+.d4 .row small{font-size:13px;color:var(--mute)}
+
+/* 5 logo wall, large tiles in two rows */
+.d5 .wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:2px solid var(--ink);border-radius:16px;overflow:hidden}
+.d5 .cell{height:86px;display:flex;align-items:center;justify-content:center;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);background:#fff}
+.d5 .cell:nth-child(2n){border-right:0}
+.d5 .cell:nth-last-child(-n+2){border-bottom:0}
+.d5 .cell .logo{width:70%;height:46px;background:#fff}
+.d5 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:14px;color:var(--mute)}
+.d5 .foot b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="intro">
+<h1>"Connects to" options for Step 1</h1>
+<p>Five layouts for the box beside Step 1. All use the same outlined, offset-shadow box as the rest of the page. The dashed grey tiles are placeholders for each platform's official logo file, which you can download from their brand or press page. The platform list is a starting point, so tell me the real list and I'll update it.</p>
+</div>
+
+<div class="grid">
+
+<div class="opt d1">
+<div class="opt-head"><h2><span class="num">1</span>Logo grid</h2><p>A clean 3-by-2 grid of logo tiles with names underneath. Easy to scan, and easy to add more later.</p></div>
+<div class="panel">
+<h3>Connects to</h3><p class="sub">Link your accounts in about 15 minutes.</p>
+<div class="tiles">
+<div class="tile"><div class="logo">Whop logo</div><span>Whop</span></div>
+<div class="tile"><div class="logo">Stripe logo</div><span>Stripe</span></div>
+<div class="tile"><div class="logo">Meta logo</div><span>Meta Ads</span></div>
+<div class="tile"><div class="logo">YouTube logo</div><span>YouTube</span></div>
+<div class="tile"><div class="logo">GA logo</div><span>Google Analytics</span></div>
+<div class="tile more">+ more coming</div>
+</div>
+</div>
+</div>
+
+<div class="opt d2">
+<div class="opt-head"><h2><span class="num">2</span>Pill badges</h2><p>Each platform as a rounded badge with a small round logo, matching the page's button style. Compact, so it leaves room if you want a short line of text above.</p></div>
+<div class="panel">
+<h3>Connects to</h3><p class="sub">Link your accounts in about 15 minutes.</p>
+<div class="pills">
+<span class="pill"><span class="logo">logo</span>Whop</span>
+<span class="pill"><span class="logo">logo</span>Stripe</span>
+<span class="pill"><span class="logo">logo</span>Meta Ads</span>
+<span class="pill"><span class="logo">logo</span>YouTube</span>
+<span class="pill"><span class="logo">logo</span>Google Analytics</span>
+<span class="pill more">+ more coming</span>
+</div>
+</div>
+</div>
+
+<div class="opt d3">
+<div class="opt-head"><h2><span class="num">3</span>Hub</h2><p>Data Funnel in the middle, with each platform around it and animated dashed lines flowing in. Shows "everything in one place" most visually, and ties in with the moving belt.</p></div>
+<div class="panel">
+<h3>Connects to</h3>
+<div class="hub">
+<svg aria-hidden="true" viewBox="0 0 480 300" preserveAspectRatio="none">
+<g stroke="#12161C" stroke-width="2" stroke-dasharray="6 4" fill="none" class="flowdot">
+<path d="M80 60 L240 150"/><path d="M400 60 L240 150"/><path d="M60 230 L240 150"/><path d="M420 230 L240 150"/><path d="M240 30 L240 150"/>
+</g>
+</svg>
+<div class="center">Data<br>Funnel</div>
+<div class="node" style="left:16.7%;top:20%"><span class="logo">logo</span><span>Whop</span></div>
+<div class="node" style="left:83.3%;top:20%"><span class="logo">logo</span><span>Stripe</span></div>
+<div class="node" style="left:50%;top:10%"><span class="logo">logo</span><span>YouTube</span></div>
+<div class="node" style="left:12.5%;top:77%"><span class="logo">logo</span><span>Meta Ads</span></div>
+<div class="node" style="left:87.5%;top:77%"><span class="logo">logo</span><span>Google Analytics</span></div>
+</div>
+</div>
+</div>
+
+<div class="opt d4">
+<div class="opt-head"><h2><span class="num">4</span>List with status</h2><p>A list with a logo, a short note on what each platform provides, and a Live or Coming soon tag. Most informative, and honest about which connections exist at launch.</p></div>
+<div class="panel">
+<h3>Connects to</h3>
+<div class="rows">
+<div class="row"><span class="logo">logo</span><div><b>Whop</b><small>Sales, members and cancellations</small></div><span class="tag live">Live</span></div>
+<div class="row"><span class="logo">logo</span><div><b>Stripe</b><small>Payments, refunds and subscriptions</small></div><span class="tag live">Live</span></div>
+<div class="row"><span class="logo">logo</span><div><b>Meta Ads</b><small>Ad spend and cost per sale</small></div><span class="tag soon">Coming soon</span></div>
+<div class="row"><span class="logo">logo</span><div><b>YouTube</b><small>Views and traffic to your offer</small></div><span class="tag soon">Coming soon</span></div>
+</div>
+</div>
+</div>
+
+<div class="opt d5">
+<div class="opt-head"><h2><span class="num">5</span>Logo wall</h2><p>Larger logos in a bordered two-column grid, like a sponsor wall. Gives the logos the most space and recognition, with a small line underneath for setup time.</p></div>
+<div class="panel">
+<h3>Connects to</h3><p class="sub">The platforms you already sell and advertise on.</p>
+<div class="wall">
+<div class="cell"><span class="logo">Whop logo</span></div>
+<div class="cell"><span class="logo">Stripe logo</span></div>
+<div class="cell"><span class="logo">Meta Ads logo</span></div>
+<div class="cell"><span class="logo">YouTube logo</span></div>
+</div>
+<div class="foot"><span><b>Setup:</b> about 15 minutes</span><span>More platforms coming</span></div>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>
