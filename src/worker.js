@@ -40,8 +40,8 @@ export default {
       const platforms = Array.isArray(data.platforms) ? data.platforms.map((p) => clean(p, 40)).filter(Boolean).join(", ") : "";
 
       await env.DB.prepare(
-        `INSERT INTO signups (name, email, business_name, website, sells, revenue, platforms, price_seen, clicked_from, country, user_agent)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO signups (name, email, business_name, website, sells, revenue, platforms, other_platforms, price_seen, clicked_from, country, user_agent)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
         .bind(
           name,
@@ -51,6 +51,7 @@ export default {
           clean(data.sells, 80),
           clean(data.revenue, 40),
           platforms,
+          clean(data.other_platforms, 200),
           clean(data.price_seen, 20),
           clean(data.clicked_from, 40),
           clean(request.cf && request.cf.country, 8),

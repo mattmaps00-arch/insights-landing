@@ -39,6 +39,8 @@ legend{font-weight:600;font-size:15px;margin-bottom:10px;padding:0}
 .chips span{border:1.5px solid #C9D3D0;border-radius:999px;padding:8px 14px;font-size:15px;transition:background .12s,border-color .12s}
 .chips input:checked+span{background:var(--tint);border-color:var(--teal);color:#0F5C3A}
 .chips input:focus-visible+span{box-shadow:0 0 0 3px var(--tint)}
+.other{margin-top:12px;display:none}
+.other.show{display:flex}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .btn{font:inherit;font-weight:700;font-size:18px;padding:15px 30px;border-radius:999px;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer;background:var(--teal);color:#fff;transition:transform .12s,box-shadow .12s;margin-top:4px}
 .btn:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--ink);background:#18704A}
@@ -117,8 +119,9 @@ footer{padding:24px 32px;text-align:center;font-size:14px;color:var(--mute)}
 <label><input type="checkbox" name="platforms" value="Google Analytics"><span>Google Analytics</span></label>
 <label><input type="checkbox" name="platforms" value="Shopify"><span>Shopify</span></label>
 <label><input type="checkbox" name="platforms" value="Skool"><span>Skool</span></label>
-<label><input type="checkbox" name="platforms" value="Other"><span>Other</span></label>
+<label><input type="checkbox" name="platforms" value="Other" id="otherBox"><span>Other</span></label>
 </div>
+<label class="other" id="otherWrap">Which other platforms?<input type="text" name="other_platforms" id="otherInput" placeholder="For example Kajabi, Teachable, TikTok" maxlength="200"></label>
 </fieldset>
 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="company_url" tabindex="-1" autocomplete="off"></label></div>
 <p class="error" id="err" role="alert"></p>
@@ -141,6 +144,8 @@ footer{padding:24px 32px;text-align:center;font-size:14px;color:var(--mute)}
 (function(){
 var q=new URLSearchParams(location.search);
 var form=document.getElementById('signup'),err=document.getElementById('err'),go=document.getElementById('go');
+var ob=document.getElementById('otherBox'),ow=document.getElementById('otherWrap');
+ob.addEventListener('change',function(){ow.classList.toggle('show',ob.checked);if(ob.checked)document.getElementById('otherInput').focus();});
 function showErr(m){err.textContent=m;err.style.display='block';}
 form.addEventListener('submit',function(e){
   e.preventDefault();
@@ -154,6 +159,7 @@ form.addEventListener('submit',function(e){
     sells:f.sells.value,
     revenue:f.revenue.value,
     platforms:Array.prototype.filter.call(form.querySelectorAll('input[name=platforms]'),function(c){return c.checked;}).map(function(c){return c.value;}),
+    other_platforms:document.getElementById('otherBox').checked?f.other_platforms.value.trim():'',
     price_seen:q.get('price')||'',
     clicked_from:q.get('from')||'',
     company_url:f.company_url.value
