@@ -170,6 +170,12 @@ header{position:relative;z-index:20}
 .chat-input{display:flex;justify-content:space-between;align-items:center;margin-top:14px;border:2px solid var(--ink);border-radius:999px;padding:8px 8px 8px 16px;font-size:14px;color:var(--mute);cursor:default;user-select:none}
 .chat-input .send{width:30px;height:30px;border-radius:15px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
 .example-note{text-align:center;font-size:13px;color:var(--mute);margin:14px 0 0}
+.results-sub{max-width:720px;margin:-36px auto 48px;text-align:center;font-size:18px;line-height:1.6;color:var(--ink2)}
+.col{position:relative}
+.col span{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.col.before span{color:#A9B0B8}
+.mchart .lbl{left:0;right:0;display:flex;justify-content:center;gap:22px}
+.mchart .lbl i{font-style:normal;width:44px;text-align:center}
 /* connector */
 .connector{position:relative;z-index:0;height:250px;margin-top:0}
 .connector svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -410,50 +416,34 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </section>
 
 <section id="results" class="wrap" style="padding-bottom:104px">
-<h2 class="results-title reveal">What changes once the numbers are clear</h2>
+<h2 class="results-title reveal">What closing the gaps could be worth</h2>
+<p class="results-sub reveal">An example business that is behind similar creators in three areas. This is what each one could be worth if it caught up. Your own potential is worked out from your data.</p>
 <div class="band" id="band">
 <div class="metric">
-<div class="mchart"><div class="col before" data-h="52" title="Before: 4.1 months"></div><div class="col after" data-h="88" title="After: 7.0 months"></div><span class="lbl">Before · After</span></div>
-<div class="big">+70%</div>
-<p>Longer average membership, 4.1 to 7.0 months</p>
-<small>Map Academy · creator education community</small>
-<a href="#cases">Read how</a>
+<div class="mchart"><div class="col before" data-h="62" title="Now: 3.1%"><span>3.1%</span></div><div class="col after" data-h="90" title="Potential: 4.5%"><span>4.5%</span></div><span class="lbl"><i>Now</i><i>Potential</i></span></div>
+<div class="big">+45%</div>
+<p>More sales from the same traffic</p>
+<small>If conversion matched similar creators</small>
 </div>
 <div class="metric">
-<div class="mchart"><div class="col before" data-h="46" title="Before: 1.6x"></div><div class="col after" data-h="90" title="After: 3.1x"></div><span class="lbl">Before · After</span></div>
-<div class="big">3.1x</div>
-<p>Return on ad spend, up from 1.6x</p>
-<small>Notion template shop · 4 products</small>
-<a href="#cases">Read how</a>
+<div class="mchart"><div class="col before" data-h="62" title="Now: 6.2 months"><span>6.2 mo</span></div><div class="col after" data-h="90" title="Potential: 9.0 months"><span>9.0 mo</span></div><span class="lbl"><i>Now</i><i>Potential</i></span></div>
+<div class="big">+2.8 mo</div>
+<p>Longer average membership</p>
+<small>If members stayed as long as the top quarter of similar creators</small>
 </div>
 <div class="metric">
-<div class="mchart"><div class="col before" data-h="64" title="Before: $9.4K a month"></div><div class="col after" data-h="90" title="After: $13.1K a month"></div><span class="lbl">Before · After</span></div>
-<div class="big">+$3.7K</div>
-<p>Added monthly revenue, $9.4K to $13.1K</p>
-<small>Fitness coaching program · 120 members</small>
-<a href="#cases">Read how</a>
+<div class="mchart"><div class="col before" data-h="63" title="Now: $8.2K a month"><span>$8.2K</span></div><div class="col after" data-h="92" title="Potential: $11.9K a month"><span>$11.9K</span></div><span class="lbl"><i>Now</i><i>Potential</i></span></div>
+<div class="big">+$3.7K/mo</div>
+<p>Added monthly revenue</p>
+<small>If the top three areas from Step 3 caught up</small>
 </div>
 </div>
-<p class="example-note">Example figures shown for layout. Real pilot results will replace these.</p>
+<p class="example-note">Illustrative example. Your potential is calculated from your own numbers, and it is an estimate, not a guarantee of results.</p>
 
-<div class="shots reveal">
-<div class="shot">[Screenshot of a customer message]</div>
-<div class="shot">[Screenshot of a customer message]</div>
-<div class="shot">[Screenshot of a customer message]</div>
-<div class="shot">[Screenshot of a customer message]</div>
-</div>
+
 </section>
 
-<section id="cases" class="wrap" style="padding-bottom:104px">
-<div class="cases-head reveal"><h2 class="h2">How each result happened</h2><span style="color:var(--mute)">Full write-ups for each pilot customer</span></div>
-<div class="cases">
-<div class="case reveal"><div class="meta"><b>Whop</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>[X] → [Y]</b><small>[Metric]</small></div><div class="tile"><b>[X]%</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
-<div class="case reveal"><div class="meta"><b>Stripe</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>[X] → [Y]</b><small>[Metric]</small></div><div class="tile"><b>[X]x</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
-<div class="case reveal"><div class="meta"><b>Whop</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>$[X]</b><small>[Metric]</small></div><div class="tile"><b>[X]%</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
-<div class="case reveal"><div class="meta"><b>Stripe</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>[X]x</b><small>[Metric]</small></div><div class="tile"><b>[X]%</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
-<div class="case reveal"><div class="meta"><b>Whop</b>· [Business type]</div><h3>[Headline describing the result for this customer]</h3><div class="tiles"><div class="tile"><b>[X] → [Y]</b><small>[Metric]</small></div></div><a href="#">Read the case study</a></div>
-</div>
-</section>
+
 
 <section id="apply" class="wrap" style="padding-bottom:104px">
 <div class="apply">
@@ -527,7 +517,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <footer>
 <div class="foot">
 <a href="#" class="logo"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M8.6 12 H23.4 L18 19 V27 L14 29 V19 Z" fill="#1F8A5B"/><path d="M3 4 H29 L18 19 V27 L14 29 V19 Z" fill="none" stroke="#12161C" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11" cy="8" r="1.6" fill="#12161C"/><circle cx="17" cy="7.6" r="1.6" fill="#12161C"/><circle cx="22" cy="8.4" r="1.6" fill="#12161C"/></svg>Data <span style="color:var(--teal);margin-left:-6px">Funnel</span></a>
-<nav><a href="#how">How it works</a><a href="#results">Results</a><a href="#cases">Case studies</a><a href="#apply">Apply</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+<nav><a href="#how">How it works</a><a href="#results">Results</a><a href="#apply">Apply</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
 </div>
 <p class="fine">Results vary by business, niche and starting point. Past results don't guarantee future performance.<br>© 2026 [Company name LLC] · [Contact email]</p>
 </footer>
