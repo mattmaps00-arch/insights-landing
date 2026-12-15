@@ -75,13 +75,15 @@ header{position:relative;z-index:20}
 .process-head{max-width:720px;display:flex;flex-direction:column;gap:16px;margin-bottom:64px}
 .timeline{position:relative;padding-left:72px}
 .rail{position:absolute;left:14px;top:0;bottom:0;width:22px;border:2px solid var(--ink);border-top:0;border-bottom:0;border-radius:0;background:#fff;overflow:hidden}
-.rail::after{content:'';position:absolute;inset:0;background-position:0 var(--belt,0px);background:repeating-linear-gradient(to bottom,rgba(18,22,28,.22) 0 2px,transparent 2px 12px);background-position:0 var(--belt,0px)}
+.rail::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(18,22,28,.22) 0 2px,transparent 2px 14px);animation:railmove 1s linear infinite}
+@keyframes railmove{from{background-position:0 0}to{background-position:0 14px}}
 .rider{position:absolute;left:0;top:0;width:16px;height:16px;opacity:0;transition:opacity .25s;z-index:1!important;border-radius:4px;background:var(--amber);border:2px solid var(--ink);z-index:4;transform:translate(-50%,-50%);pointer-events:none}
 .rail-fill{position:absolute;left:0;top:0;width:100%;height:0;background:var(--teal)}
 .stage{position:relative;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start;padding-bottom:96px}
 .stage:last-child{padding-bottom:0}
 .dot{position:absolute;left:-65px;top:-2px;width:36px;height:36px;border-radius:18px;background:#fff;border:2px solid var(--ink);transition:background .35s;z-index:2}
-.dot svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(var(--spin,0deg))}
+.dot svg{position:absolute;inset:0;width:100%;height:100%;animation:rollspin 1.6s linear infinite}
+@keyframes rollspin{to{transform:rotate(360deg)}}
 .stage.on .dot{background:var(--teal)}
 .stage.on .dot svg line{stroke:#fff}
 .stage.on .dot svg circle{fill:#fff}
@@ -150,6 +152,7 @@ header{position:relative;z-index:20}
 .cpill{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:999px;padding:6px 16px 6px 6px;box-shadow:0 3px 0 var(--ink);background:#fff;font-weight:700;font-size:15px}
 .clogo{width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--mute);background:var(--bg);border:1.5px dashed #A9B0B8}
 .cpill.more{box-shadow:none;border-style:dashed;padding:6px 16px;color:var(--mute)}
+.okbadge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--tint);color:#14683F;margin-top:8px}
 /* connector */
 .connector{position:relative;z-index:0;height:250px;margin-top:0}
 .connector svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -255,7 +258,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 <main>
 <span class="rider" id="rider" aria-hidden="true"></span>
-<svg class="flow" id="flow" aria-hidden="true"><path id="flowOut" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/><path id="flowBg" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path id="flowFill" fill="none" stroke="#1F8A5B" stroke-width="18" stroke-linejoin="round"/><path id="flowRidge" fill="none" stroke="rgba(18,22,28,.22)" stroke-width="18" stroke-dasharray="2 10" stroke-linejoin="round"/></svg>
+<svg class="flow" id="flow" aria-hidden="true"><path id="flowOut" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/><path id="flowBg" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path id="flowFill" fill="none" stroke="#1F8A5B" stroke-width="18" stroke-linejoin="round"/><path id="flowRidge" class="belt-ridges" fill="none" stroke="rgba(18,22,28,.22)" stroke-width="18" stroke-dasharray="2 12" stroke-linejoin="round"/></svg>
 <section class="wrap hero">
 <div class="hero-copy">
 <span class="pill">For digital product creators</span>
@@ -328,17 +331,25 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <div class="stage-copy">
 <span class="kicker">Step 2 · Organize</span>
 <h3>Charts you can understand at a glance.</h3>
-<p class="lead">Revenue, cancellations, signups and ad spend are cleaned up and shown side by side, next to how similar creators are doing. You can tell straight away which numbers are normal and which need attention.</p>
+<p class="lead">Every metric is shown in a simple chart, laid out in the order your business actually runs, from the first visit to the repeat purchase. Each one sits next to the same number from similar businesses, so you can see where you are ahead and where you are falling behind.</p>
 </div>
-<div class="card stage-vis">
-<div class="bench">
-<div class="legend"><span><i style="background:#C2620E"></i>You</span><span><i style="background:#1F8A5B"></i>Similar businesses</span></div>
-<div class="bench-row"><span>Monthly churn</span><div class="bar"><span class="you" data-w="72"></span></div><b>9.1%</b></div>
-<div class="bench-row"><span></span><div class="bar"><span class="peer" data-w="50"></span></div><span>6.4%</span></div>
-<div class="bench-row"><span>Trial to paid</span><div class="bar"><span class="you" data-w="58"></span></div><b>29%</b></div>
-<div class="bench-row"><span></span><div class="bar"><span class="peer" data-w="52"></span></div><span>26%</span></div>
-<div class="bench-row"><span>Annual plan uptake</span><div class="bar"><span class="you" data-w="16"></span></div><b>4%</b></div>
-<div class="bench-row"><span></span><div class="bar"><span class="peer" data-w="60"></span></div><span>15%</span></div>
+<div class="stage-vis connects">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h4>Average order value</h4><span style="font-size:12px;color:var(--mute);font-weight:600">Example data</span></div>
+<div class="legend" style="font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px"><span><i style="background:#1F8A5B;width:12px;height:12px;border-radius:3px"></i>You</span><span><i style="background:#C9D1D6;width:12px;height:12px;border-radius:3px"></i>Similar creators</span></div>
+<svg viewBox="0 0 480 170" width="100%" role="img" aria-label="Histogram of average order value among similar creators. You are in the $40 to $60 band, the most common one.">
+<g font-size="12" fill="#56606A" text-anchor="middle" font-family="Figtree,sans-serif">
+<rect x="14" y="110" width="62" height="30" rx="4" fill="#C9D1D6"><title>Under $20: 8 creators</title></rect><text x="45" y="158">&lt;$20</text>
+<rect x="80" y="64" width="62" height="76" rx="4" fill="#C9D1D6"><title>$20 to $40: 21 creators</title></rect><text x="111" y="158">$20-40</text>
+<rect x="146" y="30" width="62" height="110" rx="4" fill="#1F8A5B"><title>$40 to $60: 30 creators, including you ($49)</title></rect><text x="177" y="158">$40-60</text>
+<rect x="212" y="58" width="62" height="82" rx="4" fill="#C9D1D6"><title>$60 to $80: 23 creators</title></rect><text x="243" y="158">$60-80</text>
+<rect x="278" y="92" width="62" height="48" rx="4" fill="#C9D1D6"><title>$80 to $100: 13 creators</title></rect><text x="309" y="158">$80-100</text>
+<rect x="344" y="114" width="62" height="26" rx="4" fill="#C9D1D6"><title>$100 to $150: 7 creators</title></rect><text x="375" y="158">$100-150</text>
+<rect x="410" y="126" width="62" height="14" rx="4" fill="#C9D1D6"><title>Over $150: 4 creators</title></rect><text x="441" y="158">$150+</text>
+</g>
+<line x1="10" y1="140" x2="476" y2="140" stroke="#12161C" stroke-width="2"/>
+<text x="177" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#12161C" font-family="Figtree,sans-serif">You: $49</text>
+</svg>
+<span class="okbadge"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Typical for your market</span>
 </div>
 </div>
 </div>
@@ -377,7 +388,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </div>
 </div>
 </div>
-<div class="connector" id="connector" aria-hidden="true"><svg id="connSvg"><path id="connOut" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/><path id="connBg" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path id="connFill" fill="none" stroke="#1F8A5B" stroke-width="18" stroke-linejoin="round"/><path id="connRidge" fill="none" stroke="rgba(18,22,28,.22)" stroke-width="18" stroke-dasharray="2 10" stroke-linejoin="round"/><g id="connMachine"><rect x="-56" y="-78" width="112" height="78" rx="12" fill="#fff" stroke="#12161C" stroke-width="2.5"/><rect x="-18" y="-84" width="36" height="12" rx="3" fill="#12161C"/><circle id="endLight1" cx="-30" cy="-48" r="6" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><circle id="endLight2" cx="-12" cy="-48" r="6" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><circle id="endLight3" cx="6" cy="-48" r="6" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><g transform="translate(34 -48)"><circle r="11" fill="#fff" stroke="#12161C" stroke-width="2.5"/><g class="mgear"><path d="M0 -11V11M-11 0H11M-8 -8L8 8M-8 8L8 -8" stroke="#12161C" stroke-width="2"/></g><circle r="3" fill="#12161C"/></g><text x="0" y="-16" text-anchor="middle" font-family="Figtree,sans-serif" font-size="11" font-weight="700" fill="#12161C" letter-spacing="1">RESULTS</text></g></svg></div>
+<div class="connector" id="connector" aria-hidden="true"><svg id="connSvg"><path id="connOut" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/><path id="connBg" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path id="connFill" fill="none" stroke="#1F8A5B" stroke-width="18" stroke-linejoin="round"/><path id="connRidge" class="belt-ridges" fill="none" stroke="rgba(18,22,28,.22)" stroke-width="18" stroke-dasharray="2 12" stroke-linejoin="round"/><g id="connMachine"><rect x="-56" y="-78" width="112" height="78" rx="12" fill="#fff" stroke="#12161C" stroke-width="2.5"/><rect x="-18" y="-84" width="36" height="12" rx="3" fill="#12161C"/><circle id="endLight1" cx="-30" cy="-48" r="6" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><circle id="endLight2" cx="-12" cy="-48" r="6" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><circle id="endLight3" cx="6" cy="-48" r="6" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><g transform="translate(34 -48)"><circle r="11" fill="#fff" stroke="#12161C" stroke-width="2.5"/><g class="mgear"><path d="M0 -11V11M-11 0H11M-8 -8L8 8M-8 8L8 -8" stroke="#12161C" stroke-width="2"/></g><circle r="3" fill="#12161C"/></g><text x="0" y="-16" text-anchor="middle" font-family="Figtree,sans-serif" font-size="11" font-weight="700" fill="#12161C" letter-spacing="1">RESULTS</text></g></svg></div>
 </section>
 
 <section id="results" class="wrap" style="padding-bottom:104px">
@@ -510,7 +521,6 @@ function onScroll(){
   var r=tl.getBoundingClientRect(),vh=window.innerHeight,mark=vh*0.6;
   var p=Math.min(1,Math.max(0,(mark-r.top)/r.height));
   fill.style.height=(p*100)+'%';
-  var y=window.scrollY;tl.style.setProperty('--belt',(y*0.5)+'px');document.documentElement.style.setProperty('--spin',(y*0.6)+'deg');
   stages.forEach(function(s){var d=s.querySelector('.dot').getBoundingClientRect();s.classList.toggle('on',d.top<mark);});
 }
 var conn=document.getElementById('connector'),cBg=document.getElementById('connBg'),cFill=document.getElementById('connFill'),cMach=document.getElementById('connMachine'),rail=tl.querySelector('.rail'),cLen=0;
@@ -523,7 +533,7 @@ function layoutConn(){
 }
 function onConn(){
   var r=conn.getBoundingClientRect(),mark=window.innerHeight*0.6,p=Math.min(1,Math.max(0,(mark-r.top)/r.height));
-  cFill.style.strokeDashoffset=cLen*(1-p);['endLight1','endLight2','endLight3'].forEach(function(id,i){document.getElementById(id).setAttribute('fill',p>=0.98?(i===1?'#C2620E':'#2BA572'):'#DCE4E2');});document.getElementById('connRidge').style.strokeDashoffset=-window.scrollY*0.5;
+  cFill.style.strokeDashoffset=cLen*(1-p);['endLight1','endLight2','endLight3'].forEach(function(id,i){document.getElementById(id).setAttribute('fill',p>=0.98?(i===1?'#C2620E':'#2BA572'):'#DCE4E2');});
 }
 layoutConn();
 window.addEventListener('scroll',function(){onScroll();onConn();},{passive:true});
@@ -543,7 +553,7 @@ function layoutFlow(){
 function onFlow(){
   var m=window.scrollY+window.innerHeight*0.6,best=0;
   for(var k=0;k<pts.length;k++){if(pts[k][1]<=m)best=pts[k][0];else if(pts[k][1]>m+1&&k>0&&pts[k-1][1]<pts[k][1])break;}
-  fFill.style.strokeDashoffset=fLen-best;fBest=best;document.getElementById('flowRidge').style.strokeDashoffset=-window.scrollY*0.5;
+  fFill.style.strokeDashoffset=fLen-best;fBest=best;
 }
 layoutFlow();onFlow();
 window.addEventListener('scroll',onFlow,{passive:true});
