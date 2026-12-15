@@ -590,7 +590,7 @@ if(document.fonts)document.fonts.ready.then(function(){layoutFlow();onFlow();lay
   }
   var cols=['#C9D1D6','#1F8A5B','#C2620E','#1F8A5B'];
   var outCols=['#1F8A5B','#FFFFFF','#C2620E'];
-  function pick(i,k){var h=(Math.imul(i+1,2654435761)^Math.imul(k+7,40503))>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return outCols[h%3];}
+  function pick(i,k){var h=(Math.imul(i+1,2654435761)^Math.imul(k+7,40503))>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h=(h^(h>>>13))>>>0;return outCols[h%3];}
   function heroCol(fr,out){return fr<0.119?cols[0]:fr<0.266?cols[1]:fr<0.645?cols[2]:out===null?cols[3]:out;}
   function put(e,x,y,col){e.style.display='block';e.style.transform='translate('+(x-8)+'px,'+(y-8)+'px)';if(e._c!==col){e.style.background=col;e._c=col;}}
   function hide(e){if(e.style.display!=='none')e.style.display='none';}
