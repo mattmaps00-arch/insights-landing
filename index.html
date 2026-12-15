@@ -74,13 +74,13 @@ header{position:sticky;top:0;z-index:20;background:rgba(241,246,245,.92);backdro
 /* process timeline */
 .process-head{max-width:720px;display:flex;flex-direction:column;gap:16px;margin-bottom:64px}
 .timeline{position:relative;padding-left:72px}
-.rail{position:absolute;left:14px;top:0;bottom:0;width:16px;border:2px solid var(--ink);border-top:0;border-bottom:0;border-radius:0;background:#fff;overflow:hidden}
+.rail{position:absolute;left:14px;top:0;bottom:0;width:22px;border:2px solid var(--ink);border-top:0;border-bottom:0;border-radius:0;background:#fff;overflow:hidden}
 .rail::after{content:'';position:absolute;inset:0;background-position:0 var(--belt,0px);background:repeating-linear-gradient(to bottom,rgba(18,22,28,.22) 0 2px,transparent 2px 12px);background-position:0 var(--belt,0px)}
-.rider{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:4px;background:var(--amber);border:2px solid var(--ink);z-index:4;transform:translate(-50%,-50%);pointer-events:none}
+.rider{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:4px;background:var(--amber);border:2px solid var(--ink);z-index:4;transform:translate(-50%,-50%);pointer-events:none}
 .rail-fill{position:absolute;left:0;top:0;width:100%;height:0;background:var(--teal)}
 .stage{position:relative;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start;padding-bottom:96px}
 .stage:last-child{padding-bottom:0}
-.dot{position:absolute;left:-68px;top:-2px;width:36px;height:36px;border-radius:18px;background:#fff;border:2px solid var(--ink);transition:background .35s;z-index:2}
+.dot{position:absolute;left:-65px;top:-2px;width:36px;height:36px;border-radius:18px;background:#fff;border:2px solid var(--ink);transition:background .35s;z-index:2}
 .dot svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(var(--spin,0deg))}
 .stage.on .dot{background:var(--teal)}
 .stage.on .dot svg line{stroke:#fff}
@@ -114,34 +114,30 @@ header{position:sticky;top:0;z-index:20;background:rgba(241,246,245,.92);backdro
 .toggle span{padding:6px 12px;border-radius:999px}
 .toggle .act{background:var(--ink);color:#fff}
 
-/* conveyor machine */
-.machine-wrap{flex:1 1 460px;min-width:0;display:flex;justify-content:center}
-.machine{position:relative;width:520px;height:420px;flex:none}
-.machine>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* two-level line with scanners */
+.line4-wrap{flex:1 1 460px;min-width:0;display:flex;justify-content:center}
+.line4{position:relative;width:520px;height:420px;flex:none}
+.line4 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.line4 .over{z-index:2;pointer-events:none}
 .belt-ridges{animation:beltmove 1s linear infinite}
 @keyframes beltmove{to{stroke-dashoffset:-14}}
-.roller{transform-box:fill-box;transform-origin:center;animation:spin 1.6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.item{position:absolute;top:240px;left:40px;width:20px;height:20px;border-radius:4px;border:2px solid var(--ink);background:var(--teal);animation:ride 7s linear infinite}
-.item.a{background:var(--amber)}.item.w{background:#fff}
-@keyframes ride{0%{transform:translateX(0);opacity:0}5%{opacity:1}93%{opacity:1}100%{transform:translateX(420px);opacity:0}}
-.drop{position:absolute;left:66px;top:92px;width:20px;height:20px;border-radius:4px;border:2px solid var(--ink);background:#fff;animation:drop 1.4s ease-in infinite}
-@keyframes drop{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(146px);opacity:0}}
-.station{position:absolute;top:112px;width:108px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;gap:2px;z-index:2}
-.station small{font-size:12px;font-weight:600;color:var(--mute)}
-.station b{font-family:Archivo,sans-serif;font-size:22px;font-weight:800;color:var(--teal);line-height:1.1}
-.station.warn b{color:var(--amber)}
-.station i{font-style:normal;font-size:11px;font-weight:700;color:var(--amber)}
-.machine-note{position:absolute;font-size:15px;font-weight:600;color:var(--amber)}
-.out{position:absolute;left:330px;top:318px;background:var(--teal);color:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;z-index:2}
-.out small{font-size:12px;font-weight:600;color:#DDF3E7}
-.out b{font-family:Archivo,sans-serif;font-size:24px;font-weight:800}
-#flowStart{position:absolute;left:488px;top:290px;width:1px;height:1px}
+.lb{position:absolute;top:0;left:0;width:16px;height:16px;border-radius:4px;border:2px solid var(--ink);offset-path:path('M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420');offset-rotate:0deg;animation:lbmove 10s linear infinite,lbcol 10s steps(1) infinite;z-index:1}
+@keyframes lbmove{0%{offset-distance:0%;opacity:0}2%{opacity:1}97%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes lbcol{0%{background:#C9D1D6}11.9%{background:var(--amber)}26.6%{background:var(--teal2)}64.5%{background:var(--teal)}}
+.beam{animation:beam 1.4s ease-in-out infinite alternate}
+@keyframes beam{from{opacity:.2}to{opacity:.6}}
+.scard{position:absolute;width:118px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:7px 11px;box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:column;z-index:3}
+.scard small{font-size:11px;font-weight:600;color:var(--mute)}
+.scard b{font-family:Archivo,sans-serif;font-size:19px;font-weight:800;color:var(--teal);line-height:1.15}
+.scard.warn b{color:var(--amber)}
+.scard.out{background:var(--teal);width:auto}.scard.out small{color:#DDF3E7}.scard.out b{color:#fff;font-size:22px}
+.line-note{position:absolute;font-size:14px;font-weight:600;color:var(--amber);z-index:3}
+#flowStart{position:absolute;left:60px;top:420px;width:1px;height:1px}
 .flow{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
 .strip,.hero,.process-head,.timeline{position:relative;z-index:1}
 .strip-in{position:relative;z-index:2}
 .process-head{padding-left:72px}
-@media (max-width:760px){.machine{transform:scale(.66);transform-origin:top center;margin-bottom:-140px}.process-head{padding-left:52px}}
+@media (max-width:760px){.line4{transform:scale(.66);transform-origin:top center;margin-bottom:-142px}.process-head{padding-left:52px}}
 /* connector */
 .connector{position:relative;height:190px;margin-top:0}
 .connector svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -227,10 +223,10 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 @media (max-width:760px){
 .hero h1{font-size:44px}.h2,.results-title{font-size:36px}.apply,.cta{padding:36px 24px}.apply-copy h2,.cta h2{font-size:36px}
-.nav-links a.txt{display:none}.timeline{padding-left:52px}.rail{left:4px}.dot{left:-58px}.stage h3{font-size:26px}
+.nav-links a.txt{display:none}.timeline{padding-left:52px}.rail{left:4px}.dot{left:-55px}.stage h3{font-size:26px}
 .bench-row{grid-template-columns:96px 1fr 40px}
 }
-@media (prefers-reduced-motion:reduce){.item,.drop{display:none}*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.fix,.reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lb{display:none}*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.fix,.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -247,7 +243,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 <main>
 <span class="rider" id="rider" aria-hidden="true"></span>
-<svg class="flow" id="flow" aria-hidden="true"><path id="flowOut" fill="none" stroke="#12161C" stroke-width="16" stroke-linejoin="round"/><path id="flowBg" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path id="flowFill" fill="none" stroke="#1F8A5B" stroke-width="12" stroke-linejoin="round"/><path id="flowRidge" fill="none" stroke="rgba(18,22,28,.22)" stroke-width="12" stroke-dasharray="2 10" stroke-linejoin="round"/></svg>
+<svg class="flow" id="flow" aria-hidden="true"><path id="flowOut" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/><path id="flowBg" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path id="flowFill" fill="none" stroke="#1F8A5B" stroke-width="18" stroke-linejoin="round"/><path id="flowRidge" fill="none" stroke="rgba(18,22,28,.22)" stroke-width="18" stroke-dasharray="2 10" stroke-linejoin="round"/></svg>
 <section class="wrap hero">
 <div class="hero-copy">
 <span class="pill">For digital product creators</span>
@@ -258,30 +254,21 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <a class="btn btn-ghost" href="#how">See how it works</a>
 </div>
 </div>
-<div class="machine-wrap" aria-label="Illustration: a business shown as a conveyor belt, with stations measuring each step and revenue coming out at the end">
-<div class="machine" id="machine">
+<div class="line4-wrap" aria-label="Illustration: a business shown as a two-level conveyor belt, with a scanner measuring each step and revenue coming out at the end">
+<div class="line4" id="line4">
 <svg viewBox="0 0 520 420" aria-hidden="true">
-<path d="M16 34 H140 L104 88 H52 Z" fill="#fff" stroke="#12161C" stroke-width="2.5" stroke-linejoin="round"/>
-<text text-anchor="middle" font-family="Figtree,sans-serif" font-size="12" font-weight="700" fill="#12161C"><tspan x="78" y="52">time, content</tspan><tspan x="78" y="67">and ads</tspan></text>
-<line x1="204" y1="180" x2="204" y2="258" stroke="#12161C" stroke-width="2.5"/><line x1="320" y1="180" x2="320" y2="258" stroke="#12161C" stroke-width="2.5"/><line x1="436" y1="180" x2="436" y2="258" stroke="#12161C" stroke-width="2.5"/>
-<path d="M204 222 V256 M320 222 V256 M436 222 V256" stroke="#1F8A5B" stroke-width="2" stroke-dasharray="3 4"/>
-<rect x="20" y="260" width="470" height="28" rx="14" fill="#fff" stroke="#12161C" stroke-width="2.5"/>
-<line class="belt-ridges" x1="34" y1="274" x2="476" y2="274" stroke="rgba(18,22,28,.28)" stroke-width="16" stroke-dasharray="2 12"/>
-<g class="roller"><circle cx="40" cy="306" r="12" fill="#fff" stroke="#12161C" stroke-width="2.5"/><path d="M40 296 V316 M30 306 H50" stroke="#12161C" stroke-width="2"/></g>
-<g class="roller"><circle cx="160" cy="306" r="12" fill="#fff" stroke="#12161C" stroke-width="2.5"/><path d="M160 296 V316 M150 306 H170" stroke="#12161C" stroke-width="2"/></g>
-<g class="roller"><circle cx="280" cy="306" r="12" fill="#fff" stroke="#12161C" stroke-width="2.5"/><path d="M280 296 V316 M270 306 H290" stroke="#12161C" stroke-width="2"/></g>
-<line x1="20" y1="306" x2="300" y2="306" stroke="#12161C" stroke-width="0"/>
-<path d="M490 274 H496 Q506 274 506 284 V292" fill="none" stroke="#12161C" stroke-width="2.5"/>
+<path d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/>
+<path d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+<path class="belt-ridges" d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="rgba(18,22,28,.25)" stroke-width="18" stroke-dasharray="2 12"/>
 </svg>
-<span class="drop"></span>
-<span class="item"></span><span class="item a" style="animation-delay:-1.4s"></span><span class="item w" style="animation-delay:-2.8s"></span><span class="item" style="animation-delay:-4.2s"></span><span class="item a" style="animation-delay:-5.6s"></span>
-<div class="station" style="left:150px"><small>Visitors</small><b>2,140</b></div>
-<div class="station warn" style="left:266px"><small>Conversion</small><b>3.1%</b><i>Below similar creators</i></div>
-<div class="station" style="left:382px"><small>Retention</small><b>6.2 mo</b></div>
-<div class="out"><small>Monthly revenue</small><b>$8.2K</b></div>
-<span class="machine-note" style="left:14px;top:4px;transform:rotate(-3deg)">what goes in</span>
-<span class="machine-note" style="left:150px;top:80px">we measure every step</span>
-<span class="machine-note" style="left:196px;top:340px;transform:rotate(-2deg)">what comes out</span>
+<span class="lb"></span><span class="lb" style="animation-delay:-2.5s,-2.5s"></span><span class="lb" style="animation-delay:-5s,-5s"></span><span class="lb" style="animation-delay:-7.5s,-7.5s"></span>
+<svg class="over" viewBox="0 0 520 420" aria-hidden="true"><path d="M142 131 V80 Q142 68 154 68 H186 Q198 68 198 80 V131" fill="none" stroke="#12161C" stroke-width="3"/><rect x="150" y="62" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M161 74 L148 129 H192 L179 74 Z" fill="#2BA572"/><path d="M302 131 V80 Q302 68 314 68 H346 Q358 68 358 80 V131" fill="none" stroke="#12161C" stroke-width="3"/><rect x="310" y="62" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M321 74 L308 129 H352 L339 74 Z" fill="#2BA572"/><path d="M252 249 V198 Q252 186 264 186 H296 Q308 186 308 198 V249" fill="none" stroke="#12161C" stroke-width="3"/><rect x="260" y="180" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M271 192 L258 247 H302 L289 192 Z" fill="#2BA572"/></svg>
+<div class="scard" style="left:111px;top:0"><small>Step 1 · Traffic</small><b>2,140</b></div>
+<div class="scard warn" style="left:271px;top:0"><small>Step 2 · Conversion</small><b>3.1%</b></div>
+<div class="scard" style="left:221px;top:128px"><small>Step 3 · Retention</small><b>6.2 mo</b></div>
+<div class="scard out" style="left:96px;top:292px"><small>Monthly revenue</small><b>$8.2K</b></div>
+<span class="line-note" style="left:4px;top:62px;transform:rotate(-3deg)">time, content, ads</span>
+<span class="line-note" style="left:100px;top:360px">what comes out</span>
 <span id="flowStart"></span>
 </div>
 </div>
@@ -372,7 +359,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </div>
 </div>
 </div>
-<div class="connector" id="connector" aria-hidden="true"><svg id="connSvg"><path id="connOut" fill="none" stroke="#12161C" stroke-width="16" stroke-linejoin="round"/><path id="connBg" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path id="connFill" fill="none" stroke="#1F8A5B" stroke-width="12" stroke-linejoin="round"/><path id="connRidge" fill="none" stroke="rgba(18,22,28,.22)" stroke-width="12" stroke-dasharray="2 10" stroke-linejoin="round"/><path id="connArrow" class="arrow" fill="#fff" stroke="#12161C" stroke-width="2" stroke-linejoin="round"/></svg></div>
+<div class="connector" id="connector" aria-hidden="true"><svg id="connSvg"><path id="connOut" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/><path id="connBg" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path id="connFill" fill="none" stroke="#1F8A5B" stroke-width="18" stroke-linejoin="round"/><path id="connRidge" fill="none" stroke="rgba(18,22,28,.22)" stroke-width="18" stroke-dasharray="2 10" stroke-linejoin="round"/><path id="connArrow" class="arrow" fill="#fff" stroke="#12161C" stroke-width="2" stroke-linejoin="round"/></svg></div>
 </section>
 
 <section id="results" class="wrap" style="padding-bottom:104px">
@@ -513,7 +500,7 @@ function layoutConn(){
   var cr=conn.getBoundingClientRect(),rr=rail.getBoundingClientRect(),w=cr.width,h=cr.height,x0=rr.left+rr.width/2-cr.left,cx=w/2,r=24,y1=h*0.45;
   var d='M'+x0+' -1 V'+(y1-r)+' Q'+x0+' '+y1+' '+(x0+r)+' '+y1+' H'+(cx-r)+' Q'+cx+' '+y1+' '+cx+' '+(y1+r)+' V'+(h-14);
   cBg.setAttribute('d',d);cFill.setAttribute('d',d);document.getElementById('connOut').setAttribute('d',d);document.getElementById('connRidge').setAttribute('d',d);
-  cArr.setAttribute('d','M'+(cx-16)+' '+(h-18)+' L'+(cx+16)+' '+(h-18)+' L'+cx+' '+(h+4)+' Z');
+  cArr.setAttribute('d','M'+(cx-20)+' '+(h-20)+' L'+(cx+20)+' '+(h-20)+' L'+cx+' '+(h+6)+' Z');
   cLen=cFill.getTotalLength();cFill.style.strokeDasharray=cLen;
 }
 function onConn(){
