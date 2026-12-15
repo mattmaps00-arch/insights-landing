@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BizGauge | Early access</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 23 A11 11 0 0 1 27 23' fill='none' stroke='%23DCE4E2' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M21.5 13.5 A11 11 0 0 1 27 23' fill='none' stroke='%231F8A5B' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='16' y1='23' x2='23' y2='14' stroke='%2312161C' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='3' fill='%2312161C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Archivo:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12161C;--ink2:#353D47;--mute:#56606A;--bg:#F1F6F5;--line:#DCE4E2;--teal:#1F8A5B;--tint:#DCEFE4;--err:#B42318}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-size:17px;background:var(--bg);color:var(--ink);font-family:Figtree,sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-family:Archivo,sans-serif;margin:0;letter-spacing:-0.02em}
+p{margin:0}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 32px;max-width:1320px;width:100%;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-family:Archivo,sans-serif;font-weight:800;font-size:23px;text-decoration:none;color:var(--ink)}
+.back{color:var(--ink2);text-decoration:none;font-weight:500}
+.back:hover{color:var(--ink)}
+main{flex:1;display:flex;justify-content:center;padding:32px 20px 80px}
+.box{width:100%;max-width:620px;display:flex;flex-direction:column;gap:28px}
+.pill{align-self:flex-start;font-size:15px;font-weight:600;background:#fff;border:2px solid var(--ink);padding:7px 16px;border-radius:999px;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+h1{font-size:52px;line-height:1.04;font-weight:900}
+h1 em{font-style:normal;color:var(--teal)}
+.lead{font-size:19px;line-height:1.6;color:var(--ink2)}
+form{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:30px;display:flex;flex-direction:column;gap:20px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:flex;flex-direction:column;gap:7px;font-weight:600;font-size:15px}
+label small,legend small{font-weight:400;color:var(--mute)}
+input[type=text],input[type=email],select{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #C9D3D0;border-radius:10px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--tint)}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:600;font-size:15px;margin-bottom:10px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{flex-direction:row;align-items:center;gap:0;font-weight:500;cursor:pointer;user-select:none}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{border:1.5px solid #C9D3D0;border-radius:999px;padding:8px 14px;font-size:15px;transition:background .12s,border-color .12s}
+.chips input:checked+span{background:var(--tint);border-color:var(--teal);color:#0F5C3A}
+.chips input:focus-visible+span{box-shadow:0 0 0 3px var(--tint)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn{font:inherit;font-weight:700;font-size:18px;padding:15px 30px;border-radius:999px;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer;background:var(--teal);color:#fff;transition:transform .12s,box-shadow .12s;margin-top:4px}
+.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--ink);background:#18704A}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.btn[disabled]{opacity:.6;cursor:default;transform:none;box-shadow:0 5px 0 var(--ink)}
+.note{font-size:14px;color:var(--mute);text-align:center}
+.error{color:var(--err);font-size:15px;font-weight:600;display:none}
+.done{display:none;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:40px 30px;text-align:center;flex-direction:column;align-items:center;gap:14px}
+.done .tick{width:56px;height:56px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center}
+.done h2{font-family:Archivo,sans-serif;font-size:30px;margin:0;letter-spacing:-0.02em}
+.done p{color:var(--ink2);line-height:1.6;max-width:440px}
+.done a{color:var(--teal);font-weight:600}
+footer{padding:24px 32px;text-align:center;font-size:14px;color:var(--mute)}
+@media (max-width:640px){
+  h1{font-size:38px}
+  .row{grid-template-columns:1fr}
+  form{padding:22px}
+  .nav{padding:18px 20px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="nav">
+<a href="/" class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23 A11 11 0 0 1 27 23" fill="none" stroke="#DCE4E2" stroke-width="5" stroke-linecap="round"/><path d="M21.5 13.5 A11 11 0 0 1 27 23" fill="none" stroke="#1F8A5B" stroke-width="5" stroke-linecap="round"/><line x1="16" y1="23" x2="23" y2="14" stroke="#12161C" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="23" r="3" fill="#12161C"/></svg><span>Biz<span style="color:var(--teal)">Gauge</span></span></a>
+<a class="back" href="/">← Back</a>
+</div>
+</header>
+
+<main>
+<div class="box">
+<span class="pill"><span class="dot" aria-hidden="true"></span>Launching soon</span>
+<h1>Get <em>early access</em> to BizGauge</h1>
+<p class="lead">BizGauge is launching soon. Leave your details and we'll email you as soon as it's ready for your business.</p>
+
+<form id="signup" novalidate>
+<div class="row">
+<label>Name<input type="text" name="name" autocomplete="name" required maxlength="120"></label>
+<label>Email<input type="email" name="email" autocomplete="email" required maxlength="200"></label>
+</div>
+<div class="row">
+<label>Business name <small>(optional)</small><input type="text" name="business_name" autocomplete="organization" maxlength="160"></label>
+<label>Website or main link <small>(optional)</small><input type="text" name="website" inputmode="url" placeholder="yourbusiness.com" maxlength="300"></label>
+</div>
+<div class="row">
+<label>What do you sell?
+<select name="sells" required>
+<option value="">Choose one</option>
+<option>Online courses</option>
+<option>Paid community</option>
+<option>Templates</option>
+<option>Ebooks or guides</option>
+<option>Memberships</option>
+<option>Presets or assets</option>
+<option>Coaching program</option>
+<option>Other</option>
+</select></label>
+<label>Monthly revenue
+<select name="revenue" required>
+<option value="">Choose one</option>
+<option>Not selling yet</option>
+<option>Under $1K</option>
+<option>$1K to $5K</option>
+<option>$5K to $20K</option>
+<option>$20K to $100K</option>
+<option>Over $100K</option>
+</select></label>
+</div>
+<fieldset>
+<legend>Platforms you use <small>(choose any)</small></legend>
+<div class="chips">
+<label><input type="checkbox" name="platforms" value="Whop"><span>Whop</span></label>
+<label><input type="checkbox" name="platforms" value="Stripe"><span>Stripe</span></label>
+<label><input type="checkbox" name="platforms" value="Meta Ads"><span>Meta Ads</span></label>
+<label><input type="checkbox" name="platforms" value="YouTube"><span>YouTube</span></label>
+<label><input type="checkbox" name="platforms" value="Google Analytics"><span>Google Analytics</span></label>
+<label><input type="checkbox" name="platforms" value="Shopify"><span>Shopify</span></label>
+<label><input type="checkbox" name="platforms" value="Skool"><span>Skool</span></label>
+<label><input type="checkbox" name="platforms" value="Other"><span>Other</span></label>
+</div>
+</fieldset>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="company_url" tabindex="-1" autocomplete="off"></label></div>
+<p class="error" id="err" role="alert"></p>
+<button class="btn" type="submit" id="go">Join early access</button>
+<p class="note">No payment needed. We'll only use your details to contact you about BizGauge.</p>
+</form>
+
+<div class="done" id="done" role="status">
+<div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1F8A5B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<h2>You're on the list</h2>
+<p>Thanks, <span id="dname"></span>. We'll email <b id="demail"></b> as soon as BizGauge is ready for you.</p>
+<a href="/">Back to the homepage</a>
+</div>
+</div>
+</main>
+
+<footer>© 2026 BizGauge</footer>
+
+<script>
+(function(){
+var q=new URLSearchParams(location.search);
+var form=document.getElementById('signup'),err=document.getElementById('err'),go=document.getElementById('go');
+function showErr(m){err.textContent=m;err.style.display='block';}
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  err.style.display='none';
+  var f=form.elements;
+  var data={
+    name:f.name.value.trim(),
+    email:f.email.value.trim(),
+    business_name:f.business_name.value.trim(),
+    website:f.website.value.trim(),
+    sells:f.sells.value,
+    revenue:f.revenue.value,
+    platforms:Array.prototype.filter.call(form.querySelectorAll('input[name=platforms]'),function(c){return c.checked;}).map(function(c){return c.value;}),
+    price_seen:q.get('price')||'',
+    clicked_from:q.get('from')||'',
+    company_url:f.company_url.value
+  };
+  if(!data.name){showErr('Please add your name.');f.name.focus();return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)){showErr('Please check your email address.');f.email.focus();return;}
+  if(!data.sells){showErr('Please choose what you sell.');f.sells.focus();return;}
+  if(!data.revenue){showErr('Please choose your monthly revenue.');f.revenue.focus();return;}
+  go.disabled=true;go.textContent='Sending...';
+  fetch('/api/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
+    .then(function(r){return r.json().catch(function(){return {ok:false};});})
+    .then(function(res){
+      if(!res.ok){throw new Error(res.error||'Something went wrong. Please try again.');}
+      document.getElementById('dname').textContent=data.name.split(' ')[0];
+      document.getElementById('demail').textContent=data.email;
+      form.style.display='none';
+      document.getElementById('done').style.display='flex';
+      window.scrollTo({top:0,behavior:'smooth'});
+    })
+    .catch(function(e2){showErr(e2.message||'Something went wrong. Please try again.');go.disabled=false;go.textContent='Join early access';});
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "insights-landing",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bizgauge-signups",
+      "database_id": "42caf8b4-afc5-4009-aa84-bbcb140dcf0d"
+    }
+  ]
+}
