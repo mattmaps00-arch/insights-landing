@@ -1,9 +1,27 @@
-// Saves early access sign-ups from /start into the D1 database.
-// Every other request is served from the static files.
+// BizGauge site script.
+// - Gives each visitor an anonymous ID and a price tier, kept in a first-party cookie.
+// - Shows that tier's price on the homepage.
+// - Logs homepage visits and early access page visits (from "Get started"), with ad source tags.
+// - Saves early access sign-ups.
+// - Serves a private stats page at /stats?key=... (key is the STATS_KEY secret).
 
-const MAX = 300;
+// ---- Price tiers --------------------------------------------------------
+// Set active: true on each tier to include in the test. Visitors are split
+// evenly between active tiers and keep the same tier on return visits.
+const TIERS = {
+  low: { price: 79, active: true },
+  mid: { price: 249, active: false },
+  high: { price: 1490, active: false },
+};
 
-function clean(v, max = MAX) {
+const COOKIE = "bg";        // visitorId.tier
+const UTM_COOKIE = "bg_src"; // first ad source a visitor arrived with
+const SKIP_COOKIE = "bg_internal"; // set by visiting /?internal=1, stops logging your own visits
+const YEAR = 60 * 60 * 24 * 365;
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|quora link|whatsapp|discord|telegram|vkshare|headless|lighthouse|pingdom|uptime|monitor|curl|wget|python|go-http|node-fetch/i;
+
+function clean(v, max = 300) {
   if (typeof v !== "string") return "";
   return v.trim().slice(0, max);
 }
@@ -15,53 +33,291 @@ function json(body, status = 200) {
   });
 }
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-
-    if (url.pathname === "/api/signup") {
-      if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
-
-      let data;
-      try {
-        data = await request.json();
-      } catch {
-        return json({ ok: false, error: "Invalid request" }, 400);
-      }
-
-      // hidden field that people never see; bots tend to fill it in
-      if (clean(data.company_url)) return json({ ok: true });
-
-      const name = clean(data.name, 120);
-      const email = clean(data.email, 200).toLowerCase();
-      if (!name) return json({ ok: false, error: "Please add your name." }, 400);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "Please check your email address." }, 400);
-
-      const platforms = Array.isArray(data.platforms) ? data.platforms.map((p) => clean(p, 40)).filter(Boolean).join(", ") : "";
-
-      await env.DB.prepare(
-        `INSERT INTO signups (name, email, business_name, website, sells, revenue, platforms, other_platforms, price_seen, clicked_from, country, user_agent)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-        .bind(
-          name,
-          email,
-          clean(data.business_name, 160),
-          clean(data.website, 300),
-          clean(data.sells, 80),
-          clean(data.revenue, 40),
-          platforms,
-          clean(data.other_platforms, 200),
-          clean(data.price_seen, 20),
-          clean(data.clicked_from, 40),
-          clean(request.cf && request.cf.country, 8),
-          clean(request.headers.get("user-agent"), 300)
-        )
-        .run();
-
-      return json({ ok: true });
+function cookies(request) {
+  const out = {};
+  (request.headers.get("cookie") || "").split(";").forEach((p) => {
+    const i = p.indexOf("=");
+    if (i > 0) {
+      try { out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); } catch {}
     }
+  });
+  return out;
+}
 
+function setCookie(name, value, maxAge) {
+  return `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax; Secure; HttpOnly`;
+}
+
+function activeTiers() {
+  return Object.keys(TIERS).filter((k) => TIERS[k].active);
+}
+
+function formatPrice(n) {
+  return "$" + n.toLocaleString("en-US");
+}
+
+// Reads the visitor's ID and tier, or makes new ones. Reassigns the tier if it was switched off.
+function visitor(c) {
+  let [vid, tier] = (c[COOKIE] || "").split(".");
+  let changed = false;
+  if (!vid || !/^[a-z0-9]{8,32}$/.test(vid)) {
+    vid = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+    changed = true;
+  }
+  const act = activeTiers();
+  if (!tier || !act.includes(tier)) {
+    tier = act[Math.floor(Math.random() * act.length)] || "low";
+    changed = true;
+  }
+  return { vid, tier, changed };
+}
+
+function device(ua) {
+  if (/ipad|tablet/i.test(ua)) return "tablet";
+  if (/mobi|iphone|android/i.test(ua)) return "mobile";
+  return "desktop";
+}
+
+function refHost(request, selfHost) {
+  try {
+    const h = new URL(request.headers.get("referer") || "").hostname;
+    return h && h !== selfHost ? h.slice(0, 120) : "";
+  } catch {
+    return "";
+  }
+}
+
+function parseSrc(str) {
+  const out = {};
+  try {
+    const o = JSON.parse(str || "{}");
+    UTM_KEYS.concat("referrer").forEach((k) => (out[k] = clean(o[k] || "", 150)));
+  } catch {}
+  return out;
+}
+
+async function logEvent(env, e) {
+  await env.DB.prepare(
+    `INSERT INTO events (vid, variant, price, type, path, detail, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, country, device)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(e.vid, e.tier, String(TIERS[e.tier] ? TIERS[e.tier].price : ""), e.type, e.path, e.detail || "",
+      e.src.utm_source || "", e.src.utm_medium || "", e.src.utm_campaign || "", e.src.utm_content || "", e.src.utm_term || "",
+      e.src.referrer || "", e.country || "", e.device || "")
+    .run();
+}
+
+// ---- Pages ------------------------------------------------------------
+
+async function servePage(request, env, ctx) {
+  const url = new URL(request.url);
+  const c = cookies(request);
+  const ua = request.headers.get("user-agent") || "";
+  const { vid, tier, changed } = visitor(c);
+  const headersOut = [];
+  if (changed) headersOut.push(setCookie(COOKIE, `${vid}.${tier}`, YEAR));
+
+  // Your own visits: /?internal=1 turns logging off in this browser, /?internal=0 turns it back on.
+  let internal = c[SKIP_COOKIE] === "1";
+  if (url.searchParams.get("internal") === "1") { internal = true; headersOut.push(setCookie(SKIP_COOKIE, "1", YEAR)); }
+  if (url.searchParams.get("internal") === "0") { internal = false; headersOut.push(setCookie(SKIP_COOKIE, "0", 0)); }
+
+  // Ad source: keep the first one a visitor arrives with.
+  let src = parseSrc(c[UTM_COOKIE]);
+  const hasUtm = UTM_KEYS.some((k) => url.searchParams.get(k));
+  const ref = refHost(request, url.hostname);
+  if (!c[UTM_COOKIE] && (hasUtm || ref)) {
+    src = {};
+    UTM_KEYS.forEach((k) => (src[k] = clean(url.searchParams.get(k) || "", 150)));
+    src.referrer = ref;
+    headersOut.push(setCookie(UTM_COOKIE, JSON.stringify(src), 60 * 60 * 24 * 90));
+  }
+
+  const isDoc = request.method === "GET" && (request.headers.get("sec-fetch-dest") || "document") === "document";
+  if (isDoc && !internal && !BOT.test(ua)) {
+    const isStart = url.pathname.startsWith("/start");
+    ctx.waitUntil(
+      logEvent(env, {
+        vid, tier, src,
+        type: isStart ? "get_started" : "view",
+        path: url.pathname,
+        detail: isStart ? clean(url.searchParams.get("from") || "", 40) : "",
+        country: clean((request.cf && request.cf.country) || "", 8),
+        device: device(ua),
+      }).catch(() => {})
+    );
+  }
+
+  const res = await env.ASSETS.fetch(request);
+  const price = formatPrice((TIERS[tier] || TIERS.low).price);
+  const origin = url.origin;
+  let out = res;
+  if ((res.headers.get("content-type") || "").includes("text/html")) {
+    out = new HTMLRewriter()
+      .on("[data-price]", { element(el) { el.setInnerContent(price); } })
+      .on('meta[property="og:image"], meta[name="twitter:image"]', { element(el) { el.setAttribute("content", origin + "/og.png"); } })
+      .on('meta[property="og:url"]', { element(el) { el.setAttribute("content", origin + url.pathname); } })
+      .transform(res);
+  }
+  const h = new Headers(out.headers);
+  h.set("cache-control", "no-store");
+  headersOut.forEach((v) => h.append("set-cookie", v));
+  return new Response(out.body, { status: out.status, headers: h });
+}
+
+// ---- Sign-ups ----------------------------------------------------------
+
+async function signup(request, env) {
+  if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
+  let data;
+  try {
+    data = await request.json();
+  } catch {
+    return json({ ok: false, error: "Invalid request" }, 400);
+  }
+  if (clean(data.company_url)) return json({ ok: true }); // hidden field; bots tend to fill it in
+
+  const name = clean(data.name, 120);
+  const email = clean(data.email, 200).toLowerCase();
+  if (!name) return json({ ok: false, error: "Please add your name." }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "Please check your email address." }, 400);
+
+  const c = cookies(request);
+  const [vid, tierRaw] = (c[COOKIE] || "").split(".");
+  const tier = TIERS[tierRaw] ? tierRaw : "";
+  const src = parseSrc(c[UTM_COOKIE]);
+  const platforms = Array.isArray(data.platforms) ? data.platforms.map((p) => clean(p, 40)).filter(Boolean).join(", ") : "";
+  const priceSeen = tier ? String(TIERS[tier].price) : clean(data.price_seen, 20);
+
+  await env.DB.prepare(
+    `INSERT INTO signups (name, email, business_name, website, sells, revenue, platforms, other_platforms, price_seen, clicked_from, country, user_agent,
+       vid, variant, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, device)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      name, email,
+      clean(data.business_name, 160), clean(data.website, 300), clean(data.sells, 80), clean(data.revenue, 40),
+      platforms, clean(data.other_platforms, 200), priceSeen, clean(data.clicked_from, 40),
+      clean((request.cf && request.cf.country) || "", 8), clean(request.headers.get("user-agent"), 300),
+      clean(vid || "", 32), tier,
+      src.utm_source || "", src.utm_medium || "", src.utm_campaign || "", src.utm_content || "", src.utm_term || "", src.referrer || "",
+      device(request.headers.get("user-agent") || "")
+    )
+    .run();
+  return json({ ok: true });
+}
+
+// ---- Stats page ----------------------------------------------------------
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+}
+function pct(a, b) {
+  return b ? (100 * a / b).toFixed(1) + "%" : "-";
+}
+function table(head, rows) {
+  if (!rows.length) return '<p class="empty">Nothing yet.</p>';
+  return `<table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${rows
+    .map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+
+async function stats(request, env) {
+  const url = new URL(request.url);
+  if (!env.STATS_KEY || url.searchParams.get("key") !== env.STATS_KEY) return new Response("Not found", { status: 404 });
+  const days = Math.min(Math.max(parseInt(url.searchParams.get("days") || "0", 10) || 0, 0), 3650);
+  const since = days ? `datetime('now','-${days} days')` : "'1970-01-01'";
+
+  const q = (sql) => env.DB.prepare(sql).all().then((r) => r.results);
+  const [byTier, signTier, bySource, signSource, byDay, signDay, byFrom, recent] = await Promise.all([
+    q(`SELECT variant, price, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
+       FROM events WHERE created_at >= ${since} GROUP BY variant, price ORDER BY CAST(price AS INTEGER)`),
+    q(`SELECT variant, COUNT(*) n FROM signups WHERE created_at >= ${since} GROUP BY variant`),
+    q(`SELECT COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, COALESCE(NULLIF(utm_campaign,''),'') campaign,
+       COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
+       FROM events WHERE created_at >= ${since} GROUP BY 1, 2 ORDER BY visitors DESC LIMIT 30`),
+    q(`SELECT COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, COALESCE(NULLIF(utm_campaign,''),'') campaign, COUNT(*) n
+       FROM signups WHERE created_at >= ${since} GROUP BY 1, 2`),
+    q(`SELECT date(created_at) d, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
+       FROM events WHERE created_at >= datetime('now','-14 days') GROUP BY d ORDER BY d DESC`),
+    q(`SELECT date(created_at) d, COUNT(*) n FROM signups WHERE created_at >= datetime('now','-14 days') GROUP BY d`),
+    q(`SELECT detail button, COUNT(DISTINCT vid) clicked FROM events WHERE type='get_started' AND created_at >= ${since} GROUP BY detail ORDER BY clicked DESC`),
+    q(`SELECT created_at, name, email, business_name, sells, revenue, platforms, other_platforms, price_seen, clicked_from,
+       COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, utm_campaign, country, device
+       FROM signups ORDER BY id DESC LIMIT 200`),
+  ]);
+
+  const sMap = Object.fromEntries(signTier.map((r) => [r.variant, r.n]));
+  const tierRows = byTier.map((r) => {
+    const s = sMap[r.variant] || 0;
+    return [r.variant || "?", r.price ? formatPrice(+r.price) : "", r.visitors, r.clicked, pct(r.clicked, r.visitors), s, pct(s, r.clicked), pct(s, r.visitors)];
+  });
+  const srcMap = Object.fromEntries(signSource.map((r) => [r.source + "|" + r.campaign, r.n]));
+  const sourceRows = bySource.map((r) => {
+    const s = srcMap[r.source + "|" + r.campaign] || 0;
+    return [r.source, r.campaign, r.visitors, r.clicked, s, pct(s, r.visitors)];
+  });
+  const dMap = Object.fromEntries(signDay.map((r) => [r.d, r.n]));
+  const dayRows = byDay.map((r) => [r.d, r.visitors, r.clicked, dMap[r.d] || 0]);
+  const fromRows = byFrom.map((r) => [r.button || "(unknown)", r.clicked]);
+  const recentRows = recent.map((r) => [r.created_at, r.name, r.email, r.business_name, r.sells, r.revenue,
+    [r.platforms, r.other_platforms].filter(Boolean).join(" · "), r.price_seen ? "$" + r.price_seen : "", r.clicked_from, r.source, r.utm_campaign, r.country, r.device]);
+
+  const key = encodeURIComponent(url.searchParams.get("key"));
+  const link = (d, label) => `<a href="?key=${key}${d ? "&days=" + d : ""}"${d === days ? ' class="on"' : ""}>${label}</a>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>BizGauge test results</title><style>
+body{margin:0;background:#F1F6F5;color:#12161C;font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px}
+main{max-width:1200px;margin:0 auto;padding:28px 24px 60px}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:34px 0 10px}
+p.sub{color:#56606A;margin:0 0 16px}.ranges a{display:inline-block;margin-right:6px;padding:5px 12px;border:1px solid #C9D3D0;border-radius:99px;color:#12161C;text-decoration:none;background:#fff}
+.ranges a.on{background:#12161C;color:#fff;border-color:#12161C}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #DCE4E2;border-radius:10px;overflow:hidden;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #EDF1F0;vertical-align:top}th{background:#F7FAF9;font-size:13px;color:#56606A;font-weight:600}
+.wide{overflow-x:auto}.empty{color:#56606A}.note{color:#56606A;font-size:13px;line-height:1.6;margin-top:28px}a{color:#1F8A5B}
+</style></head><body><main>
+<h1>BizGauge test results</h1>
+<p class="sub">Unique visitors, excluding bots and browsers marked as internal. Updated live.</p>
+<div class="ranges">${link(0, "All time")}${link(1, "Last 24 hours")}${link(7, "Last 7 days")}${link(30, "Last 30 days")}</div>
+<h2>By price tier</h2>
+${table(["Tier", "Price", "Visitors", "Clicked Get started", "Click rate", "Signed up", "Of clickers", "Of visitors"], tierRows)}
+<h2>By ad source</h2>
+${table(["Source", "Campaign", "Visitors", "Clicked Get started", "Signed up", "Sign-up rate"], sourceRows)}
+<h2>Which Get started button</h2>
+${table(["Button", "Visitors who clicked"], fromRows)}
+<h2>Last 14 days</h2>
+${table(["Date (UTC)", "Visitors", "Clicked Get started", "Signed up"], dayRows)}
+<h2>Sign-ups <a href="/stats.csv?key=${key}" style="font-size:14px;font-weight:400;margin-left:8px">Download CSV</a></h2>
+<div class="wide">${table(["Time (UTC)", "Name", "Email", "Business", "Sells", "Revenue", "Platforms", "Price seen", "Button", "Source", "Campaign", "Country", "Device"], recentRows)}</div>
+<p class="note">To stop counting your own visits, open the site once in each browser you use with ?internal=1 on the end of the address (for example bizgauge.shop/?internal=1).</p>
+</main></body></html>`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+}
+
+async function statsCsv(request, env) {
+  const url = new URL(request.url);
+  if (!env.STATS_KEY || url.searchParams.get("key") !== env.STATS_KEY) return new Response("Not found", { status: 404 });
+  const cols = ["created_at", "name", "email", "business_name", "website", "sells", "revenue", "platforms", "other_platforms", "price_seen", "variant", "clicked_from",
+    "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "referrer", "country", "device"];
+  const rows = (await env.DB.prepare(`SELECT ${cols.join(", ")} FROM signups ORDER BY id`).all()).results;
+  const cell = (v) => {
+    let s = String(v == null ? "" : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s; // stop spreadsheet formulas
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  const csv = [cols.join(",")].concat(rows.map((r) => cols.map((c) => cell(r[c])).join(","))).join("\n");
+  return new Response(csv, {
+    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="bizgauge-signups.csv"', "cache-control": "no-store" },
+  });
+}
+
+// ---- Router --------------------------------------------------------------
+
+export default {
+  async fetch(request, env, ctx) {
+    const p = new URL(request.url).pathname;
+    if (p === "/api/signup") return signup(request, env);
+    if (p === "/stats") return stats(request, env);
+    if (p === "/stats.csv") return statsCsv(request, env);
+    if (p === "/" || p === "/index.html" || p === "/start" || p === "/start.html" || p === "/start/") return servePage(request, env, ctx);
     return env.ASSETS.fetch(request);
   },
 };
