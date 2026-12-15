@@ -74,9 +74,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(241,246,245,.92);backdro
 /* process timeline */
 .process-head{max-width:720px;display:flex;flex-direction:column;gap:16px;margin-bottom:64px}
 .timeline{position:relative;padding-left:72px}
-.rail{position:absolute;left:14px;top:8px;bottom:0;width:16px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}
+.rail{position:absolute;left:14px;top:0;bottom:0;width:16px;border:2px solid var(--ink);border-top:0;border-bottom:0;border-radius:0;background:#fff;overflow:hidden}
 .rail::after{content:'';position:absolute;inset:0;background-position:0 var(--belt,0px);background:repeating-linear-gradient(to bottom,rgba(18,22,28,.22) 0 2px,transparent 2px 12px);background-position:0 var(--belt,0px)}
-.rider{position:absolute;left:13px;top:0;width:18px;height:18px;border-radius:4px;background:var(--amber);border:2px solid var(--ink);z-index:3;transform:translateY(-9px);opacity:0;transition:opacity .3s}
+.rider{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:4px;background:var(--amber);border:2px solid var(--ink);z-index:4;transform:translate(-50%,-50%);pointer-events:none}
 .rail-fill{position:absolute;left:0;top:0;width:100%;height:0;background:var(--teal)}
 .stage{position:relative;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start;padding-bottom:96px}
 .stage:last-child{padding-bottom:0}
@@ -227,7 +227,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 @media (max-width:760px){
 .hero h1{font-size:44px}.h2,.results-title{font-size:36px}.apply,.cta{padding:36px 24px}.apply-copy h2,.cta h2{font-size:36px}
-.nav-links a.txt{display:none}.timeline{padding-left:52px}.rail{left:4px}.dot{left:-58px}.rider{left:3px}.stage h3{font-size:26px}
+.nav-links a.txt{display:none}.timeline{padding-left:52px}.rail{left:4px}.dot{left:-58px}.stage h3{font-size:26px}
 .bench-row{grid-template-columns:96px 1fr 40px}
 }
 @media (prefers-reduced-motion:reduce){.item,.drop{display:none}*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.fix,.reveal{opacity:1;transform:none}}
@@ -246,6 +246,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 </header>
 
 <main>
+<span class="rider" id="rider" aria-hidden="true"></span>
 <svg class="flow" id="flow" aria-hidden="true"><path id="flowOut" fill="none" stroke="#12161C" stroke-width="16" stroke-linejoin="round"/><path id="flowBg" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path id="flowFill" fill="none" stroke="#1F8A5B" stroke-width="12" stroke-linejoin="round"/><path id="flowRidge" fill="none" stroke="rgba(18,22,28,.22)" stroke-width="12" stroke-dasharray="2 10" stroke-linejoin="round"/></svg>
 <section class="wrap hero">
 <div class="hero-copy">
@@ -302,7 +303,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <p class="lead">Most creators already have the data they need. It sits in several different tools, each using its own terms, and none of them say what the numbers mean or what to do about them. We handle both parts.</p>
 </div>
 <div class="timeline" id="timeline">
-<div class="rail"><div class="rail-fill" id="railFill"></div></div><span class="rider" id="rider"></span>
+<div class="rail"><div class="rail-fill" id="railFill"></div></div>
 
 <div class="stage">
 <span class="dot"><svg viewBox="0 0 36 36" aria-hidden="true"><line x1="18" y1="6" x2="18" y2="30" stroke="#12161C" stroke-width="2"/><line x1="6" y1="18" x2="30" y2="18" stroke="#12161C" stroke-width="2"/><circle cx="18" cy="18" r="3" fill="#12161C"/></svg></span>
@@ -505,13 +506,12 @@ function onScroll(){
   var p=Math.min(1,Math.max(0,(mark-r.top)/r.height));
   fill.style.height=(p*100)+'%';
   var y=window.scrollY;tl.style.setProperty('--belt',(y*0.5)+'px');document.documentElement.style.setProperty('--spin',(y*0.6)+'deg');
-  var rd=document.getElementById('rider');rd.style.top=(8+p*(r.height-8))+'px';rd.style.opacity=(p>0.01&&p<0.99)?1:0;
   stages.forEach(function(s){var d=s.querySelector('.dot').getBoundingClientRect();s.classList.toggle('on',d.top<mark);});
 }
 var conn=document.getElementById('connector'),cBg=document.getElementById('connBg'),cFill=document.getElementById('connFill'),cArr=document.getElementById('connArrow'),rail=tl.querySelector('.rail'),cLen=0;
 function layoutConn(){
   var cr=conn.getBoundingClientRect(),rr=rail.getBoundingClientRect(),w=cr.width,h=cr.height,x0=rr.left+rr.width/2-cr.left,cx=w/2,r=24,y1=h*0.45;
-  var d='M'+x0+' 0 V'+(y1-r)+' Q'+x0+' '+y1+' '+(x0+r)+' '+y1+' H'+(cx-r)+' Q'+cx+' '+y1+' '+cx+' '+(y1+r)+' V'+(h-14);
+  var d='M'+x0+' -1 V'+(y1-r)+' Q'+x0+' '+y1+' '+(x0+r)+' '+y1+' H'+(cx-r)+' Q'+cx+' '+y1+' '+cx+' '+(y1+r)+' V'+(h-14);
   cBg.setAttribute('d',d);cFill.setAttribute('d',d);document.getElementById('connOut').setAttribute('d',d);document.getElementById('connRidge').setAttribute('d',d);
   cArr.setAttribute('d','M'+(cx-16)+' '+(h-18)+' L'+(cx+16)+' '+(h-18)+' L'+cx+' '+(h+4)+' Z');
   cLen=cFill.getTotalLength();cFill.style.strokeDasharray=cLen;
@@ -525,10 +525,10 @@ window.addEventListener('scroll',function(){onScroll();onConn();},{passive:true}
 window.addEventListener('resize',function(){onScroll();layoutConn();onConn();});onScroll();onConn();
 
 // belt from the machine's output to the timeline
-var flow=document.getElementById('flow'),fBg=document.getElementById('flowBg'),fFill=document.getElementById('flowFill'),fstart=document.getElementById('flowStart'),strip=document.querySelector('.strip'),pts=[],fLen=0;
+var flow=document.getElementById('flow'),fBg=document.getElementById('flowBg'),fFill=document.getElementById('flowFill'),fstart=document.getElementById('flowStart'),strip=document.querySelector('.strip'),pts=[],fLen=0,fBest=0;
 function layoutFlow(){
   var sy0=window.scrollY,fr=fstart.getBoundingClientRect(),rr=rail.getBoundingClientRect(),st=strip.getBoundingClientRect();
-  var sx=fr.left+window.scrollX,sy=fr.top+sy0,rx=rr.left+rr.width/2+window.scrollX,ry=rr.top+sy0+2,my=st.bottom+sy0+48,r=28;
+  var sx=fr.left+window.scrollX,sy=fr.top+sy0,rx=rr.left+rr.width/2+window.scrollX,ry=rr.top+sy0+1,my=st.bottom+sy0+48,r=28;
   if(Math.abs(sx-rx)<2*r){r=0}
   var d='M'+sx+' '+sy+' V'+(my-r)+' Q'+sx+' '+my+' '+(sx-r)+' '+my+' H'+(rx+r)+' Q'+rx+' '+my+' '+rx+' '+(my+r)+' V'+ry;
   flow.setAttribute('width',document.documentElement.scrollWidth);flow.setAttribute('height',ry+10);
@@ -538,13 +538,29 @@ function layoutFlow(){
 function onFlow(){
   var m=window.scrollY+window.innerHeight*0.6,best=0;
   for(var k=0;k<pts.length;k++){if(pts[k][1]<=m)best=pts[k][0];else if(pts[k][1]>m+1&&k>0&&pts[k-1][1]<pts[k][1])break;}
-  fFill.style.strokeDashoffset=fLen-best;document.getElementById('flowRidge').style.strokeDashoffset=-window.scrollY*0.5;
+  fFill.style.strokeDashoffset=fLen-best;fBest=best;document.getElementById('flowRidge').style.strokeDashoffset=-window.scrollY*0.5;
 }
 layoutFlow();onFlow();
 window.addEventListener('scroll',onFlow,{passive:true});
 window.addEventListener('resize',function(){layoutFlow();onFlow();});
 window.addEventListener('load',function(){layoutFlow();onFlow();});
 if(document.fonts)document.fonts.ready.then(function(){layoutFlow();onFlow();layoutConn();onConn();});
+
+// box riding at the front of the green fill along the whole belt
+var rider=document.getElementById('rider');
+function placeRider(){
+  var sx=window.scrollX,sy=window.scrollY,m=sy+window.innerHeight*0.6,rr=rail.getBoundingClientRect(),x,y;
+  var rTop=rr.top+sy,rBot=rr.bottom+sy;
+  if(m<rTop&&fLen){var pt=fFill.getPointAtLength(fBest);x=pt.x;y=pt.y;}
+  else if(m<rBot){x=rr.left+rr.width/2+sx;y=m;}
+  else{var cr=conn.getBoundingClientRect(),q=Math.min(1,Math.max(0,(window.innerHeight*0.6-cr.top)/cr.height)),cp=cFill.getPointAtLength(cLen*q*0.97);x=cr.left+cp.x+sx;y=cr.top+cp.y+sy;}
+  rider.style.left=x+'px';rider.style.top=y+'px';
+}
+placeRider();
+window.addEventListener('scroll',placeRider,{passive:true});
+window.addEventListener('resize',placeRider);
+window.addEventListener('load',placeRider);
+if(document.fonts)document.fonts.ready.then(placeRider);
 // center the application box when jumping to it
 document.querySelectorAll('a[href="#apply"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.querySelector('.apply').scrollIntoView({behavior:'smooth',block:'center'});});});
 
