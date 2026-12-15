@@ -254,7 +254,8 @@ legend{font-size:15px;font-weight:600;margin-bottom:10px;padding:0}
 /* faq */
 .faq{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 details{background:#fff;border:2px solid var(--ink);border-radius:22px;padding:0 28px}
-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:26px 0;font-weight:700;font-size:19px}
+summary{list-style:none;cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:26px 0;font-weight:700;font-size:19px}
+summary:focus:not(:focus-visible){outline:none}
 summary::-webkit-details-marker{display:none}
 summary .pm{flex:none;width:30px;height:30px;border-radius:15px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:18px;transition:transform .25s}
 details[open] summary .pm{transform:rotate(45deg)}
