@@ -186,6 +186,9 @@ header{position:relative;z-index:20}
 .incl li::before{content:'✓';flex:none;width:22px;height:22px;border-radius:11px;background:var(--tint);color:var(--good,#14683F);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .buy-btn{text-align:center;font-size:19px}
 .buy-note{margin:-8px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+.price .was{font-family:Archivo,sans-serif;font-size:24px;font-weight:800;color:var(--mute);margin-right:10px;text-decoration-thickness:3px;text-decoration-color:#B45309}
+.founding{display:flex;flex-direction:column;gap:6px;background:var(--amberT);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--ink2);margin-top:-6px}
+.ftag{align-self:flex-start;font-size:12px;font-weight:800;color:#8A4308;text-transform:uppercase;letter-spacing:.05em}
 /* connector */
 .connector{position:relative;z-index:0;height:250px;margin-top:0}
 .connector svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -466,7 +469,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <details><summary>Who is this a good fit for?<span class="pm" aria-hidden="true">+</span></summary><p>[Placeholder: for example, digital product creators with at least [MINIMUM REVENUE] in monthly sales.]</p></details>
 <details><summary>Who is this not for?<span class="pm" aria-hidden="true">+</span></summary><p>[Placeholder: for example, businesses that have not made their first sale yet.]</p></details>
 <details><summary>Who can see my data?<span class="pm" aria-hidden="true">+</span></summary><p>Only you. Benchmarks use anonymized totals, and no other customer can see your business or your numbers.</p></details>
-<details><summary>What does it cost?<span class="pm" aria-hidden="true">+</span></summary><p>[YOUR PRICE] per month. You can cancel at any time.</p></details>
+<details><summary>What does it cost?<span class="pm" aria-hidden="true">+</span></summary><p>Founding members pay $79 a month, locked in for as long as they stay. The price will be $99 a month at public launch. You can cancel at any time.</p></details>
 </div>
 </section>
 
@@ -478,7 +481,8 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <span class="note">Cancel any time</span>
 </div>
 <div class="buy">
-<div class="buy-top"><span class="plan">Data Funnel</span><span class="price"><b>[YOUR PRICE]</b><small>/month</small></span></div>
+<div class="buy-top"><span class="plan">Data Funnel</span><span class="price"><s class="was" aria-label="Launch price 99 dollars">$99</s><b>$79</b><small>/month</small></span></div>
+<div class="founding"><span class="ftag">Founding member price</span><span>Lock in $79 a month for as long as you stay. The price goes up to $99 at public launch.</span></div>
 <ul class="incl">
 <li>Connects to the platforms you already use</li>
 <li>Every metric in simple charts</li>
