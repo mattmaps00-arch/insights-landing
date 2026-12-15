@@ -54,6 +54,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:10px;padding:0}
 .done p{color:var(--ink2);line-height:1.6;max-width:440px}
 .done a{color:var(--teal);font-weight:600}
 footer{padding:24px 32px;text-align:center;font-size:14px;color:var(--mute)}
+footer a,.note a{color:var(--mute)}
 @media (max-width:640px){
   h1{font-size:38px}
   .row{grid-template-columns:1fr}
@@ -126,7 +127,7 @@ footer{padding:24px 32px;text-align:center;font-size:14px;color:var(--mute)}
 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="company_url" tabindex="-1" autocomplete="off"></label></div>
 <p class="error" id="err" role="alert"></p>
 <button class="btn" type="submit" id="go">Join early access</button>
-<p class="note">No payment needed. We'll only use your details to contact you about BizGauge.</p>
+<p class="note">No payment needed. We'll only use your details to contact you about BizGauge. See our <a href="/privacy">Privacy Policy</a>.</p>
 </form>
 
 <div class="done" id="done" role="status">
@@ -138,7 +139,7 @@ footer{padding:24px 32px;text-align:center;font-size:14px;color:var(--mute)}
 </div>
 </main>
 
-<footer>© 2026 BizGauge</footer>
+<footer><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a><br><br>© 2026 Map Academy LLC · <a href="mailto:biz@mapacademy.net">biz@mapacademy.net</a></footer>
 
 <script>
 (function(){
