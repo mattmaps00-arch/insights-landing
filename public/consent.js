@@ -27,13 +27,14 @@
     }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
     window.fbq("set", "autoConfig", false, PIXEL_ID); // no automatic button-click events, only the ones below
     window.fbq("init", PIXEL_ID);
-    window.fbq("track", "PageView");
-    if (page === "start") window.fbq("track", "ViewContent", { content_name: "Early access" });
+    var eid = flags.eid || "";
+    window.fbq("track", "PageView", {}, eid ? { eventID: eid + ".pv" } : {});
+    if (page === "start") window.fbq("track", "ViewContent", { content_name: "Early access" }, eid ? { eventID: eid + ".vc" } : {});
   }
 
   // Used by the sign-up form. Does nothing unless the Pixel is allowed and loaded.
-  window.bgTrack = function (event, params) {
-    if (loaded && window.fbq) window.fbq("track", event, params || {});
+  window.bgTrack = function (event, params, opts) {
+    if (loaded && window.fbq) window.fbq("track", event, params || {}, opts || {});
   };
 
   // ---- banner ----

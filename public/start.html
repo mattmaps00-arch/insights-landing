@@ -178,7 +178,8 @@ form.addEventListener('submit',function(e){
     other_platforms:document.getElementById('otherBox').checked?f.other_platforms.value.trim():'',
     price_seen:q.get('price')||'',
     clicked_from:q.get('from')||'',
-    company_url:f.company_url.value
+    company_url:f.company_url.value,
+    eid:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)
   };
   if(!data.name){showErr('Please add your name.');f.name.focus();return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)){showErr('Please check your email address.');f.email.focus();return;}
@@ -191,7 +192,7 @@ form.addEventListener('submit',function(e){
       if(!res.ok){throw new Error(res.error||'Something went wrong. Please try again.');}
       document.getElementById('dname').textContent=data.name.split(' ')[0];
       document.getElementById('demail').textContent=data.email;
-      if(window.bgTrack)window.bgTrack('Lead',{content_name:'Early access'});
+      if(window.bgTrack)window.bgTrack('Lead',{content_name:'Early access'},{eventID:data.eid});
       form.style.display='none';
       document.getElementById('done').style.display='flex';
       window.scrollTo({top:0,behavior:'smooth'});

@@ -24,15 +24,63 @@ const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|quora li
 // Visitors from these places see the cookie banner before any Meta code loads (EU/EEA, UK, Switzerland).
 const CONSENT_COUNTRIES = new Set(["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]);
 
-function pageFlags(request, internal) {
+function needsConsent(request) {
   const cc = String((request.cf && request.cf.country) || "").toUpperCase();
-  const eu = !cc || cc.length !== 2 || CONSENT_COUNTRIES.has(cc) || /^(XX|T1|EU)$/.test(cc);
-  return `<script>window.BG={eu:${eu ? "true" : "false"},internal:${internal ? "true" : "false"}};</script>`;
+  return !cc || cc.length !== 2 || CONSENT_COUNTRIES.has(cc) || /^(XX|T1|EU)$/.test(cc);
+}
+
+function pageFlags(request, internal, eid) {
+  const eu = needsConsent(request);
+  return `<script>window.BG={eu:${eu ? "true" : "false"},internal:${internal ? "true" : "false"}${eid ? `,eid:"${eid}"` : ""}};</script>`;
+}
+
+// ---- Meta Conversions API ---------------------------------------------------
+// Sends the same events as the Meta Pixel from our server, so ad blockers can't hide them.
+// Same rules as the Pixel: only with consent where it's needed, never for internal browsers.
+// Each event shares its ID with the Pixel's copy, so Meta counts it once.
+const PIXEL_ID = "1487898430098363";
+const GRAPH = "https://graph.facebook.com/v26.0";
+
+function capiAllowed(request, env, c) {
+  if (!env.META_CAPI_TOKEN) return false;
+  if (c[SKIP_COOKIE] === "1") return false;
+  if (c.bg_consent === "denied") return false;
+  if (c.bg_consent === "granted") return true;
+  return !needsConsent(request);
+}
+
+async function sha256hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function capiUser(request, c, vid) {
+  const u = {
+    client_ip_address: request.headers.get("cf-connecting-ip") || undefined,
+    client_user_agent: request.headers.get("user-agent") || undefined,
+  };
+  if (c._fbp) u.fbp = c._fbp;
+  let fbc = c._fbc;
+  try {
+    const id = new URL(request.url).searchParams.get("fbclid");
+    if (!fbc && id) fbc = `fb.1.${Date.now()}.${id}`;
+  } catch {}
+  if (fbc) u.fbc = fbc;
+  if (vid) u.external_id = [await sha256hex(vid)];
+  return u;
+}
+
+async function capiSend(env, events) {
+  if (!events.length) return;
+  const body = new URLSearchParams({ data: JSON.stringify(events), access_token: env.META_CAPI_TOKEN });
+  try {
+    await fetch(`${GRAPH}/${PIXEL_ID}/events`, { method: "POST", body });
+  } catch {}
 }
 
 function withFlags(res, request, internal) {
   if (!(res.headers.get("content-type") || "").includes("text/html")) return res;
-  return new HTMLRewriter().on("head", { element(el) { el.prepend(pageFlags(request, internal), { html: true }); } }).transform(res);
+  return new HTMLRewriter().on("head", { element(el) { el.prepend(pageFlags(request, internal, ""), { html: true }); } }).transform(res);
 }
 
 function clean(v, max = 300) {
@@ -187,6 +235,17 @@ async function servePage(request, env, ctx) {
   }
 
   const isDoc = request.method === "GET" && (request.headers.get("sec-fetch-dest") || "document") === "document";
+  const eid = crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+  if (isDoc && !internal && !isBot && capiAllowed(request, env, c)) {
+    const isStart = url.pathname.startsWith("/start");
+    const t = Math.floor(Date.now() / 1000);
+    ctx.waitUntil((async () => {
+      const user_data = await capiUser(request, c, vid);
+      const ev = [{ event_name: "PageView", event_time: t, event_id: eid + ".pv", action_source: "website", event_source_url: url.toString(), user_data }];
+      if (isStart) ev.push({ event_name: "ViewContent", event_time: t, event_id: eid + ".vc", action_source: "website", event_source_url: url.toString(), user_data, custom_data: { content_name: "Early access" } });
+      await capiSend(env, ev);
+    })());
+  }
   if (isDoc && !internal && !isBot) {
     const isStart = url.pathname.startsWith("/start");
     ctx.waitUntil(
@@ -207,7 +266,7 @@ async function servePage(request, env, ctx) {
   let out = res;
   if ((res.headers.get("content-type") || "").includes("text/html")) {
     out = new HTMLRewriter()
-      .on("head", { element(el) { el.prepend(pageFlags(request, internal), { html: true }); } })
+      .on("head", { element(el) { el.prepend(pageFlags(request, internal, eid), { html: true }); } })
       .on("[data-price]", { element(el) { el.setInnerContent(price); } })
       .on('meta[property="og:image"], meta[name="twitter:image"]', { element(el) { el.setAttribute("content", origin + "/og.png"); } })
       .on('meta[property="og:url"]', { element(el) { el.setAttribute("content", origin + url.pathname); } })
@@ -221,7 +280,7 @@ async function servePage(request, env, ctx) {
 
 // ---- Sign-ups ----------------------------------------------------------
 
-async function signup(request, env) {
+async function signup(request, env, ctx) {
   if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
   let data;
   try {
@@ -258,6 +317,15 @@ async function signup(request, env) {
       device(request.headers.get("user-agent") || "")
     )
     .run();
+  if (capiAllowed(request, env, c)) {
+    const leadId = /^[A-Za-z0-9._-]{6,64}$/.test(String(data.eid || "")) ? String(data.eid) : crypto.randomUUID();
+    const page = request.headers.get("referer") || new URL(request.url).origin + "/start";
+    ctx.waitUntil((async () => {
+      const user_data = await capiUser(request, c, vid);
+      await capiSend(env, [{ event_name: "Lead", event_time: Math.floor(Date.now() / 1000), event_id: leadId, action_source: "website",
+        event_source_url: page, user_data, custom_data: { content_name: "Early access" } }]);
+    })());
+  }
   return json({ ok: true });
 }
 
@@ -483,7 +551,7 @@ export default {
       return Response.redirect(u.toString(), 301);
     }
     const p = u.pathname;
-    if (p === "/api/signup") return signup(request, env);
+    if (p === "/api/signup") return signup(request, env, ctx);
     if (p === "/stats") return stats(request, env);
     if (p === "/stats.csv") return statsCsv(request, env);
     if (p === "/stats/reset") return statsReset(request, env);
