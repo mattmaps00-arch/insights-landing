@@ -5,9 +5,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "vars": {
-    "ACCESS_TEAM": "",
-    "ACCESS_AUD": "",
-    "ACCESS_EMAILS": ""
+    "ACCESS_TEAM": "lively-art-b8be.cloudflareaccess.com",
+    "ACCESS_AUD": "949b3f81c34ed8ca135cf04f297c40202ac6c76826101a0e5c5d67f6d27d45ed",
+    "ACCESS_EMAILS": "mattmaps00@gmail.com,biz@mapacademy.net"
   },
   "assets": {
     "directory": "./public",
