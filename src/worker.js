@@ -41,9 +41,9 @@ function pageFlags(request, internal, eid) {
 const PIXEL_ID = "1487898430098363";
 const GRAPH = "https://graph.facebook.com/v26.0";
 
-function capiAllowed(request, env, c) {
+function capiAllowed(request, env, c, internal) {
   if (!env.META_CAPI_TOKEN) return false;
-  if (c[SKIP_COOKIE] === "1") return false;
+  if (internal === undefined ? c[SKIP_COOKIE] === "1" : internal) return false;
   if (c.bg_consent === "denied") return false;
   if (c.bg_consent === "granted") return true;
   return !needsConsent(request);
@@ -247,7 +247,7 @@ async function servePage(request, env, ctx) {
 
   const isDoc = request.method === "GET" && (request.headers.get("sec-fetch-dest") || "document") === "document";
   const eid = crypto.randomUUID().replace(/-/g, "").slice(0, 20);
-  if (isDoc && !internal && !isBot && capiAllowed(request, env, c)) {
+  if (isDoc && !internal && !isBot && capiAllowed(request, env, c, internal)) {
     const isStart = url.pathname.startsWith("/start");
     const t = Math.floor(Date.now() / 1000);
     ctx.waitUntil((async () => {
