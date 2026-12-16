@@ -370,6 +370,10 @@ async function stats(request, env) {
     + `${n(sr.forms, "sign-up form was", "sign-up forms were")} submitted by ${n(sr.people, "unique person", "unique people")} (${n((sr.forms || 0) - (sr.people || 0), "repeat submission", "repeat submissions")}, not counted above).`;
   const recentRows = recent.slice(0, 50).map((r) => [r.created_at, r.sells, r.revenue, r.price_seen ? "$" + Number(r.price_seen).toLocaleString("en-US") : "", r.clicked_from, r.source, r.utm_campaign, r.device]);
 
+  const rs = url.searchParams.get("reset");
+  const resetMsg = rs === "all" ? "All visits, clicks and sign-ups were deleted. Counting starts again from zero."
+    : rs === "visits" ? "All visits and clicks were deleted. Sign-ups were kept."
+    : rs === "no" ? "Nothing was reset. Type RESET in the box to confirm." : "";
   const link = (d, label) => `<a href="/stats${d ? "?days=" + d : ""}"${d === days ? ' class="on"' : ""}>${label}</a>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>BizGauge test results</title><style>
@@ -379,9 +383,14 @@ p.sub{color:#56606A;margin:0 0 16px}.ranges a{display:inline-block;margin-right:
 .ranges a.on{background:#12161C;color:#fff;border-color:#12161C}
 table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #DCE4E2;border-radius:10px;overflow:hidden;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #EDF1F0;vertical-align:top}th{background:#F7FAF9;font-size:13px;color:#56606A;font-weight:600}
-.wide{overflow-x:auto}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.empty{color:#56606A}.note{color:#56606A;font-size:13px;line-height:1.6;margin-top:28px}a{color:#1F8A5B}
+.wide{overflow-x:auto}.banner{background:#DCEFE4;border:1px solid #1F8A5B;color:#0F5C3A;padding:10px 14px;border-radius:10px;margin:10px 0 16px;font-weight:600}
+.reset{background:#fff;border:1px solid #DCE4E2;border-radius:10px;padding:16px 18px}.reset p{margin:0 0 10px;color:#353D47}
+.reset .chk{display:flex;gap:8px;align-items:center;margin-bottom:12px;color:#353D47}.reset .row{display:flex;gap:10px;flex-wrap:wrap}
+.reset input[type=text]{font:inherit;padding:9px 12px;border:1px solid #C9D3D0;border-radius:8px;min-width:220px}
+.reset button{font:inherit;font-weight:600;padding:9px 18px;border-radius:8px;border:1px solid #B42318;background:#B42318;color:#fff;cursor:pointer}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.empty{color:#56606A}.note{color:#56606A;font-size:13px;line-height:1.6;margin-top:28px}a{color:#1F8A5B}
 </style></head><body><main>
 <h1>BizGauge test results</h1>
+${resetMsg ? `<p class="banner">${esc(resetMsg)}</p>` : ""}
 <p class="sub">Every number counts each person once, no matter how many times they reload or come back. Bots and browsers marked as internal are left out. Updated live.</p>
 <div class="ranges">${link(0, "All time")}${link(1, "Last 24 hours")}${link(7, "Last 7 days")}${link(30, "Last 30 days")}</div>
 <h2>By price tier</h2>
@@ -405,9 +414,30 @@ ${table(["Tier", "Price", "Unique visitors", "Homepage loads", "Loads per visito
 <h2>Latest sign-ups (anonymous)</h2>
 <div class="wide">${table(["Time (UTC)", "Sells", "Revenue", "Price seen", "Button", "Source", "Campaign", "Device"], recentRows)}</div>
 <p class="note">Names, emails, business names, websites and written answers are not shown on this page. <a href="/stats.csv">Download the full sign-up list (CSV)</a> to see them.</p>
+<h2>Reset data</h2>
+<form class="reset" method="post" action="/stats/reset">
+<p>Deletes every visit and click so counting starts again from zero. Use this right before you start sending real traffic.</p>
+<label class="chk"><input type="checkbox" name="signups" value="1"> Also delete all sign-ups (this cannot be undone)</label>
+<div class="row"><input type="text" name="confirm" placeholder="Type RESET to confirm" autocomplete="off" spellcheck="false"><button type="submit">Reset data</button></div>
+</form>
 <p class="note" style="margin-top:10px">To stop counting your own visits, open the site once in each browser you use with ?internal=1 on the end of the address (for example bizgauge.shop/?internal=1).</p>
 </main></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex" } });
+}
+
+async function statsReset(request, env) {
+  const url = new URL(request.url);
+  if (!(await ownerOnly(request, env))) return new Response("Not found", { status: 404 });
+  if (request.method !== "POST") return Response.redirect(url.origin + "/stats", 303);
+  // Only accept the form from this site itself.
+  if (request.headers.get("origin") !== url.origin) return new Response("Forbidden", { status: 403 });
+  const form = await request.formData();
+  if (String(form.get("confirm") || "").trim().toUpperCase() !== "RESET") return Response.redirect(url.origin + "/stats?reset=no", 303);
+  const withSignups = form.get("signups") === "1";
+  const batch = [env.DB.prepare("DELETE FROM events"), env.DB.prepare("DELETE FROM sqlite_sequence WHERE name = 'events'")];
+  if (withSignups) batch.push(env.DB.prepare("DELETE FROM signups"), env.DB.prepare("DELETE FROM sqlite_sequence WHERE name = 'signups'"));
+  await env.DB.batch(batch);
+  return Response.redirect(url.origin + "/stats?reset=" + (withSignups ? "all" : "visits"), 303);
 }
 
 async function statsCsv(request, env) {
@@ -434,6 +464,7 @@ export default {
     if (p === "/api/signup") return signup(request, env);
     if (p === "/stats") return stats(request, env);
     if (p === "/stats.csv") return statsCsv(request, env);
+    if (p === "/stats/reset") return statsReset(request, env);
     if (p === "/" || p === "/index.html" || p === "/start" || p === "/start.html" || p === "/start/") return servePage(request, env, ctx);
     return env.ASSETS.fetch(request);
   },
