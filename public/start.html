@@ -192,7 +192,7 @@ form.addEventListener('submit',function(e){
       if(!res.ok){throw new Error(res.error||'Something went wrong. Please try again.');}
       document.getElementById('dname').textContent=data.name.split(' ')[0];
       document.getElementById('demail').textContent=data.email;
-      if(window.bgTrack)window.bgTrack('Lead',{content_name:'Early access'},{eventID:data.eid});
+      if(window.bgTrack){window.bgTrack('Lead',{content_name:'Early access'},{eventID:data.eid});window.bgTrack('InitiateCheckout',{content_name:'Early access'},{eventID:data.eid+'.ic'});}
       form.style.display='none';
       document.getElementById('done').style.display='flex';
       window.scrollTo({top:0,behavior:'smooth'});

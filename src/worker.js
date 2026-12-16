@@ -333,8 +333,12 @@ async function signup(request, env, ctx) {
     const page = request.headers.get("referer") || new URL(request.url).origin + "/start";
     ctx.waitUntil((async () => {
       const user_data = await capiUser(request, c, vid, email);
-      await capiSend(env, [{ event_name: "Lead", event_time: Math.floor(Date.now() / 1000), event_id: leadId, action_source: "website",
-        event_source_url: page, user_data, custom_data: { content_name: "Early access" } }]);
+      const t = Math.floor(Date.now() / 1000);
+      // Lead, plus Initiate checkout: choosing a priced plan and submitting details is the checkout, minus payment.
+      await capiSend(env, [
+        { event_name: "Lead", event_time: t, event_id: leadId, action_source: "website", event_source_url: page, user_data, custom_data: { content_name: "Early access" } },
+        { event_name: "InitiateCheckout", event_time: t, event_id: leadId + ".ic", action_source: "website", event_source_url: page, user_data, custom_data: { content_name: "Early access" } },
+      ]);
     })());
   }
   return json({ ok: true });
