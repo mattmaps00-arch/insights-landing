@@ -10,8 +10,8 @@
 // evenly between active tiers and keep the same tier on return visits.
 const TIERS = {
   low: { price: 79, active: true },
-  mid: { price: 249, active: false },
-  high: { price: 1490, active: false },
+  mid: { price: 249, active: true },
+  high: { price: 1249, active: true },
 };
 
 const COOKIE = "bg";        // visitorId.tier
