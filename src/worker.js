@@ -3,7 +3,7 @@
 // - Shows that tier's price on the homepage.
 // - Logs homepage visits and early access page visits (from "Get started"), with ad source tags.
 // - Saves early access sign-ups.
-// - Serves a private stats page at /stats?key=... (key is the STATS_KEY secret).
+// - Serves a private stats page at /stats, for the owner only (Cloudflare Access login).
 
 // ---- Price tiers --------------------------------------------------------
 // Set active: true on each tier to include in the test. Visitors are split
@@ -207,6 +207,47 @@ async function signup(request, env) {
   return json({ ok: true });
 }
 
+// ---- Owner-only access ---------------------------------------------------
+// The stats pages only open for requests that come through Cloudflare Access
+// (a login in front of /stats). The Worker checks Access's signed token itself,
+// so the pages stay closed even if the Access rule is ever removed.
+function b64url(str) {
+  str = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (str.length % 4) str += "=";
+  return Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+}
+
+async function ownerOnly(request, env) {
+  const team = (env.ACCESS_TEAM || "").trim();
+  const aud = (env.ACCESS_AUD || "").trim();
+  const allowed = (env.ACCESS_EMAILS || "").toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
+  if (!team || !aud || !allowed.length) return false;
+  const token = request.headers.get("cf-access-jwt-assertion") || "";
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const header = JSON.parse(new TextDecoder().decode(b64url(parts[0])));
+    const payload = JSON.parse(new TextDecoder().decode(b64url(parts[1])));
+    const certs = await fetch(`https://${team}/cdn-cgi/access/certs`, { cf: { cacheTtl: 3600, cacheEverything: true } }).then((r) => r.json());
+    const jwk = (certs.keys || []).find((k) => k.kid === header.kid);
+    if (!jwk || header.alg !== "RS256") return false;
+    const key = await crypto.subtle.importKey("jwk", { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true },
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64url(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+    if (!ok) return false;
+    const now = Math.floor(Date.now() / 1000);
+    if (!payload.exp || payload.exp < now) return false;
+    if (payload.nbf && payload.nbf > now + 60) return false;
+    if (payload.iss !== `https://${team}`) return false;
+    const auds = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    if (!auds.includes(aud)) return false;
+    if (!allowed.includes(String(payload.email || "").toLowerCase())) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // ---- Stats page ----------------------------------------------------------
 
 function esc(s) {
@@ -223,7 +264,7 @@ function table(head, rows) {
 
 async function stats(request, env) {
   const url = new URL(request.url);
-  if (!env.STATS_KEY || url.searchParams.get("key") !== env.STATS_KEY) return new Response("Not found", { status: 404 });
+  if (!(await ownerOnly(request, env))) return new Response("Not found", { status: 404 });
   const days = Math.min(Math.max(parseInt(url.searchParams.get("days") || "0", 10) || 0, 0), 3650);
   const since = days ? `datetime('now','-${days} days')` : "'1970-01-01'";
 
@@ -262,8 +303,7 @@ async function stats(request, env) {
   const recentRows = recent.map((r) => [r.created_at, r.name, r.email, r.business_name, r.sells, r.revenue,
     [r.platforms, r.other_platforms].filter(Boolean).join(" · "), r.price_seen ? "$" + r.price_seen : "", r.clicked_from, r.source, r.utm_campaign, r.country, r.device]);
 
-  const key = encodeURIComponent(url.searchParams.get("key"));
-  const link = (d, label) => `<a href="?key=${key}${d ? "&days=" + d : ""}"${d === days ? ' class="on"' : ""}>${label}</a>`;
+  const link = (d, label) => `<a href="/stats${d ? "?days=" + d : ""}"${d === days ? ' class="on"' : ""}>${label}</a>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>BizGauge test results</title><style>
 body{margin:0;background:#F1F6F5;color:#12161C;font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px}
@@ -285,16 +325,15 @@ ${table(["Source", "Campaign", "Visitors", "Clicked Get started", "Signed up", "
 ${table(["Button", "Visitors who clicked"], fromRows)}
 <h2>Last 14 days</h2>
 ${table(["Date (UTC)", "Visitors", "Clicked Get started", "Signed up"], dayRows)}
-<h2>Sign-ups <a href="/stats.csv?key=${key}" style="font-size:14px;font-weight:400;margin-left:8px">Download CSV</a></h2>
+<h2>Sign-ups <a href="/stats.csv" style="font-size:14px;font-weight:400;margin-left:8px">Download CSV</a></h2>
 <div class="wide">${table(["Time (UTC)", "Name", "Email", "Business", "Sells", "Revenue", "Platforms", "Price seen", "Button", "Source", "Campaign", "Country", "Device"], recentRows)}</div>
 <p class="note">To stop counting your own visits, open the site once in each browser you use with ?internal=1 on the end of the address (for example bizgauge.shop/?internal=1).</p>
 </main></body></html>`;
-  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex" } });
 }
 
 async function statsCsv(request, env) {
-  const url = new URL(request.url);
-  if (!env.STATS_KEY || url.searchParams.get("key") !== env.STATS_KEY) return new Response("Not found", { status: 404 });
+  if (!(await ownerOnly(request, env))) return new Response("Not found", { status: 404 });
   const cols = ["created_at", "name", "email", "business_name", "website", "sells", "revenue", "platforms", "other_platforms", "price_seen", "variant", "clicked_from",
     "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "referrer", "country", "device"];
   const rows = (await env.DB.prepare(`SELECT ${cols.join(", ")} FROM signups ORDER BY id`).all()).results;
