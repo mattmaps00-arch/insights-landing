@@ -96,14 +96,38 @@ function parseSrc(str) {
   return out;
 }
 
+// Fallback for browsers that don't keep our cookie (private windows, some scanners):
+// a one-way code made from IP address + browser details + a random value that
+// changes every day and is then deleted. It can't be turned back into an IP address,
+// and the same person gets a different code each day.
+async function dailySalt(env) {
+  const day = new Date().toISOString().slice(0, 10);
+  let row = await env.DB.prepare("SELECT value FROM salts WHERE day = ?").bind(day).first();
+  if (!row) {
+    const v = crypto.randomUUID() + crypto.randomUUID();
+    await env.DB.prepare("INSERT OR IGNORE INTO salts (day, value) VALUES (?, ?)").bind(day, v).run();
+    await env.DB.prepare("DELETE FROM salts WHERE day < ?").bind(new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10)).run();
+    row = await env.DB.prepare("SELECT value FROM salts WHERE day = ?").bind(day).first();
+  }
+  return row.value;
+}
+
+async function fingerprint(env, request) {
+  const ip = request.headers.get("cf-connecting-ip") || "";
+  const ua = request.headers.get("user-agent") || "";
+  const salt = await dailySalt(env);
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + "|" + ip + "|" + ua));
+  return [...new Uint8Array(buf)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function logEvent(env, e) {
   await env.DB.prepare(
-    `INSERT INTO events (vid, variant, price, type, path, detail, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, country, device)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO events (vid, variant, price, type, path, detail, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, country, device, fp)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(e.vid, e.tier, String(TIERS[e.tier] ? TIERS[e.tier].price : ""), e.type, e.path, e.detail || "",
       e.src.utm_source || "", e.src.utm_medium || "", e.src.utm_campaign || "", e.src.utm_content || "", e.src.utm_term || "",
-      e.src.referrer || "", e.country || "", e.device || "")
+      e.src.referrer || "", e.country || "", e.device || "", e.fp || "")
     .run();
 }
 
@@ -113,8 +137,23 @@ async function servePage(request, env, ctx) {
   const url = new URL(request.url);
   const c = cookies(request);
   const ua = request.headers.get("user-agent") || "";
-  const { vid, tier, changed } = visitor(c);
+  let { vid, tier, changed } = visitor(c);
   const headersOut = [];
+  const isBot = BOT.test(ua);
+
+  // No cookie yet: if the same browser already visited today without keeping the cookie,
+  // reuse that visitor's ID and price so they count once and see the same price.
+  let fp = "";
+  try {
+    fp = await fingerprint(env, request);
+    if (changed && !c[COOKIE] && !isBot) {
+      const prev = await env.DB.prepare("SELECT vid, variant FROM events WHERE fp = ? ORDER BY id DESC LIMIT 1").bind(fp).first();
+      if (prev && prev.vid && TIERS[prev.variant] && TIERS[prev.variant].active) {
+        vid = prev.vid;
+        tier = prev.variant;
+      }
+    }
+  } catch {}
   if (changed) headersOut.push(setCookie(COOKIE, `${vid}.${tier}`, YEAR));
 
   // Your own visits: /?internal=1 turns logging off in this browser, /?internal=0 turns it back on.
@@ -134,11 +173,11 @@ async function servePage(request, env, ctx) {
   }
 
   const isDoc = request.method === "GET" && (request.headers.get("sec-fetch-dest") || "document") === "document";
-  if (isDoc && !internal && !BOT.test(ua)) {
+  if (isDoc && !internal && !isBot) {
     const isStart = url.pathname.startsWith("/start");
     ctx.waitUntil(
       logEvent(env, {
-        vid, tier, src,
+        vid, tier, src, fp,
         type: isStart ? "get_started" : "view",
         path: url.pathname,
         detail: isStart ? clean(url.searchParams.get("from") || "", 40) : "",
@@ -269,22 +308,32 @@ async function stats(request, env) {
   const since = days ? `datetime('now','-${days} days')` : "'1970-01-01'";
 
   const q = (sql) => env.DB.prepare(sql).all().then((r) => r.results);
-  const [byTier, signTier, bySource, signSource, byDay, signDay, byFrom, recent] = await Promise.all([
+  // Each person's first sign-up only: one per email and one per browser, so repeat submissions don't count twice.
+  const FIRSTS = "(SELECT * FROM signups WHERE id IN (SELECT MIN(id) FROM signups GROUP BY lower(email))"
+    + " AND id IN (SELECT MIN(id) FROM signups GROUP BY COALESCE(NULLIF(vid, ''), 'e:' || lower(email))))";
+  const [byTier, signTier, bySource, signSource, byDay, signDay, byFrom, recent, repeatTier, repeatClicks, signRepeat] = await Promise.all([
     q(`SELECT variant, price, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
        FROM events WHERE created_at >= ${since} GROUP BY variant, price ORDER BY CAST(price AS INTEGER)`),
-    q(`SELECT variant, COUNT(*) n FROM signups WHERE created_at >= ${since} GROUP BY variant`),
+    q(`SELECT variant, COUNT(*) n FROM ${FIRSTS} WHERE created_at >= ${since} GROUP BY variant`),
     q(`SELECT COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, COALESCE(NULLIF(utm_campaign,''),'') campaign,
        COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
        FROM events WHERE created_at >= ${since} GROUP BY 1, 2 ORDER BY visitors DESC LIMIT 30`),
     q(`SELECT COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, COALESCE(NULLIF(utm_campaign,''),'') campaign, COUNT(*) n
-       FROM signups WHERE created_at >= ${since} GROUP BY 1, 2`),
+       FROM ${FIRSTS} WHERE created_at >= ${since} GROUP BY 1, 2`),
     q(`SELECT date(created_at) d, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
        FROM events WHERE created_at >= datetime('now','-14 days') GROUP BY d ORDER BY d DESC`),
-    q(`SELECT date(created_at) d, COUNT(*) n FROM signups WHERE created_at >= datetime('now','-14 days') GROUP BY d`),
+    q(`SELECT date(created_at) d, COUNT(*) n FROM ${FIRSTS} WHERE created_at >= datetime('now','-14 days') GROUP BY d`),
     q(`SELECT detail button, COUNT(DISTINCT vid) clicked FROM events WHERE type='get_started' AND created_at >= ${since} GROUP BY detail ORDER BY clicked DESC`),
     q(`SELECT created_at, sells, revenue, platforms, price_seen, clicked_from,
        COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, utm_campaign, device
-       FROM signups WHERE created_at >= ${since} ORDER BY id DESC LIMIT 500`),
+       FROM ${FIRSTS} WHERE created_at >= ${since} ORDER BY id DESC LIMIT 500`),
+    q(`SELECT variant, price, COUNT(*) visitors, SUM(loads) loads, SUM(CASE WHEN days > 1 THEN 1 ELSE 0 END) returned
+       FROM (SELECT vid, variant, price, COUNT(*) loads, COUNT(DISTINCT date(created_at)) days FROM events
+             WHERE type='view' AND created_at >= ${since} GROUP BY vid, variant, price)
+       GROUP BY variant, price ORDER BY CAST(price AS INTEGER)`),
+    q(`SELECT COUNT(*) clickers, SUM(n) clicks, SUM(CASE WHEN n > 1 THEN 1 ELSE 0 END) repeat_clickers
+       FROM (SELECT vid, COUNT(*) n FROM events WHERE type='get_started' AND created_at >= ${since} GROUP BY vid)`),
+    q(`SELECT (SELECT COUNT(*) FROM signups WHERE created_at >= ${since}) forms, (SELECT COUNT(*) FROM ${FIRSTS} WHERE created_at >= ${since}) people`),
   ]);
 
   const sMap = Object.fromEntries(signTier.map((r) => [r.variant, r.n]));
@@ -312,6 +361,13 @@ async function stats(request, env) {
   const revOrder = ["Not selling yet", "Under $1K", "$1K to $5K", "$5K to $20K", "$20K to $100K", "Over $100K"];
   const revRows = tally(recent.map((r) => r.revenue)).sort((a, b) => revOrder.indexOf(a[0]) - revOrder.indexOf(b[0])).map(([k, n]) => [k, n, share(n)]);
   const platRows = tally(recent.flatMap((r) => (r.platforms || "").split(",").map((x) => x.trim()))).map(([k, n]) => [k, n, share(n)]);
+  const repeatRows = repeatTier.map((r) => [r.variant || "?", r.price ? formatPrice(+r.price) : "", r.visitors, r.loads,
+    r.visitors ? (r.loads / r.visitors).toFixed(1) : "-", r.returned, pct(r.returned, r.visitors)]);
+  const rc = repeatClicks[0] || {};
+  const sr = signRepeat[0] || {};
+  const n = (x, one, many) => `${x || 0} ${(x || 0) === 1 ? one : many}`;
+  const repeatNote = `${n(rc.clickers, "person", "people")} clicked Get started ${n(rc.clicks, "time", "times")} in total (${rc.repeat_clickers || 0} clicked more than once). `
+    + `${n(sr.forms, "sign-up form was", "sign-up forms were")} submitted by ${n(sr.people, "unique person", "unique people")} (${n((sr.forms || 0) - (sr.people || 0), "repeat submission", "repeat submissions")}, not counted above).`;
   const recentRows = recent.slice(0, 50).map((r) => [r.created_at, r.sells, r.revenue, r.price_seen ? "$" + Number(r.price_seen).toLocaleString("en-US") : "", r.clicked_from, r.source, r.utm_campaign, r.device]);
 
   const link = (d, label) => `<a href="/stats${d ? "?days=" + d : ""}"${d === days ? ' class="on"' : ""}>${label}</a>`;
@@ -326,7 +382,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #EDF1F0;vertical-
 .wide{overflow-x:auto}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.empty{color:#56606A}.note{color:#56606A;font-size:13px;line-height:1.6;margin-top:28px}a{color:#1F8A5B}
 </style></head><body><main>
 <h1>BizGauge test results</h1>
-<p class="sub">Unique visitors, excluding bots and browsers marked as internal. Updated live.</p>
+<p class="sub">Every number counts each person once, no matter how many times they reload or come back. Bots and browsers marked as internal are left out. Updated live.</p>
 <div class="ranges">${link(0, "All time")}${link(1, "Last 24 hours")}${link(7, "Last 7 days")}${link(30, "Last 30 days")}</div>
 <h2>By price tier</h2>
 ${table(["Tier", "Price", "Visitors", "Clicked Get started", "Click rate", "Signed up", "Of clickers", "Of visitors"], tierRows)}
@@ -335,7 +391,11 @@ ${table(["Source", "Campaign", "Visitors", "Clicked Get started", "Signed up", "
 <h2>Which Get started button</h2>
 ${table(["Button", "Visitors who clicked"], fromRows)}
 <h2>Last 14 days</h2>
-${table(["Date (UTC)", "Visitors", "Clicked Get started", "Signed up"], dayRows)}
+${table(["Date (UTC)", "Visitors that day", "Clicked Get started", "Signed up"], dayRows)}
+<p class="note" style="margin-top:10px">Someone who visits on two different days is counted once on each day here, but only once in the totals above.</p>
+<h2>Repeat visits</h2>
+${table(["Tier", "Price", "Unique visitors", "Homepage loads", "Loads per visitor", "Came back another day", "Share who came back"], repeatRows)}
+<p class="note" style="margin-top:10px">${esc(repeatNote)}</p>
 <h2>Who is signing up</h2>
 <div class="grid3">
 <div>${table(["What they sell", "Sign-ups", "Share"], sellsRows)}</div>
