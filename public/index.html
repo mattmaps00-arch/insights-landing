@@ -305,7 +305,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <a href="#" class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23 A11 11 0 0 1 27 23" fill="none" stroke="#DCE4E2" stroke-width="5" stroke-linecap="round"/><path d="M21.5 13.5 A11 11 0 0 1 27 23" fill="none" stroke="#1F8A5B" stroke-width="5" stroke-linecap="round"/><path d="M5 23 A11 11 0 0 1 27 23" fill="none" stroke="#12161C" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0 0" opacity="0"/><line x1="16" y1="23" x2="23" y2="14" stroke="#12161C" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="23" r="3" fill="#12161C"/></svg><span>Biz<span style="color:var(--teal)">Gauge</span></span></a>
 <nav class="nav-links">
 <a class="txt" href="#how">How it works</a>
-<a class="btn btn-primary" href="/start?from=header" style="padding:11px 22px;font-size:16px;box-shadow:0 4px 0 var(--ink)">Get started</a>
+<a class="btn btn-primary" href="#apply" style="padding:11px 22px;font-size:16px;box-shadow:0 4px 0 var(--ink)">Get started</a>
 </nav>
 </div>
 </header>
@@ -319,7 +319,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <h1>Your data analysis tool, <em>showing the full picture</em></h1>
 <p class="lead">All of your business metrics packaged into one dashboard with clear steps to improve them.</p>
 <div class="hero-cta">
-<a class="btn btn-primary" href="/start?from=hero">Get started</a>
+<a class="btn btn-primary" href="#apply">Get started</a>
 <a class="btn btn-ghost" href="#how">See how it works</a>
 </div>
 </div>
@@ -628,7 +628,7 @@ if(document.fonts)document.fonts.ready.then(function(){layoutFlow();onFlow();lay
   requestAnimationFrame(frame);
 })();
 // center the application box when jumping to it
-document.querySelectorAll('a[href="#apply"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.querySelector('.apply').scrollIntoView({behavior:'smooth',block:'center'});});});
+document.querySelectorAll('a[href="#apply"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.querySelector('.buy').scrollIntoView({behavior:'smooth',block:'center'});});});
 
 // fill bars and reveal on view
 var io=new IntersectionObserver(function(es){es.forEach(function(e){
