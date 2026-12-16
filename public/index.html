@@ -90,7 +90,7 @@ header{position:relative;z-index:20}
 .timeline{position:relative;padding-left:72px}
 .rail{position:absolute;left:14px;top:0;bottom:0;width:22px;border:2px solid var(--ink);border-top:0;border-bottom:0;border-radius:0;background:#fff;overflow:hidden}
 .rail::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(18,22,28,.22) 0 2px,transparent 2px 14px);animation:railmove 1s linear infinite}
-@keyframes railmove{from{background-position:0 var(--rp,0px)}to{background-position:0 calc(var(--rp,0px) + 14px)}}
+@keyframes railmove{from{background-position:0 var(--rp,0px)}to{background-position:0 calc(var(--rp,0px) + var(--rs,14px))}}
 .rail-fill{position:absolute;left:0;top:0;width:100%;height:0;background:var(--teal)}
 .stage{position:relative;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start;padding-bottom:96px}
 .stage:last-child{padding-bottom:0}
@@ -135,7 +135,7 @@ header{position:relative;z-index:20}
 .line4 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .line4 .over{z-index:2;pointer-events:none}
 .belt-ridges{animation:beltmove 1s linear infinite}
-@keyframes beltmove{from{stroke-dashoffset:var(--o,0px)}to{stroke-dashoffset:calc(var(--o,0px) - 14px)}}
+@keyframes beltmove{from{stroke-dashoffset:var(--o,0px)}to{stroke-dashoffset:calc(var(--o,0px) - var(--rs,14px))}}
 .beam{animation:beam 1.4s ease-in-out infinite alternate}
 .mlight{animation:mblink 1.2s steps(1) infinite}
 @keyframes mblink{50%{fill:#2BA572}}
@@ -153,7 +153,7 @@ header{position:relative;z-index:20}
 .strip,.hero,.process-head,.timeline{position:relative;z-index:1}
 .strip-in{position:relative;z-index:2}
 .process-head{padding-left:72px}
-@media (max-width:760px){.line4{transform:scale(.66);transform-origin:top center;margin-bottom:-142px}.process-head{padding-left:52px}}
+@media (max-width:760px){.line4{transform:scale(.66);transform-origin:top center;margin-bottom:-142px}.process-head{padding-left:48px;padding-right:20px}}
 /* connects to */
 .connects{background:#fff;border:2px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);padding:28px}
 .connects h4{font-family:Archivo,sans-serif;font-size:26px;font-weight:800;margin:0 0 6px;letter-spacing:-0.02em}
@@ -292,7 +292,9 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 @media (max-width:760px){
 .hero h1{font-size:44px}.h2,.results-title{font-size:36px}.apply,.cta{padding:36px 24px}.apply-copy h2,.cta h2{font-size:36px}
-.nav-links a.txt{display:none}.timeline{padding-left:52px}.rail{left:4px}.dot{left:-55px}.stage h3{font-size:26px}
+.nav-links a.txt{display:none}.timeline{padding-left:48px;padding-right:20px}.dot{left:-46px}.stage h3{font-size:26px}
+.rail{left:calc(20px - 11px * var(--bs,1));width:calc(22px * var(--bs,1));border-width:0 calc(2px * var(--bs,1))}
+.rail::after{background:repeating-linear-gradient(to bottom,rgba(18,22,28,.22) 0 calc(2px * var(--bs,1)),transparent calc(2px * var(--bs,1)) calc(14px * var(--bs,1)))}
 .bench-row{grid-template-columns:96px 1fr 40px}
 }
 @media (prefers-reduced-motion:reduce){.bx{display:none!important}*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.fix,.reveal{opacity:1;transform:none}}
@@ -537,6 +539,17 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 (function(){
 // where the front of the green fill sits on screen: the start of the top belt, or 60% down on short screens
 var line4=document.getElementById('line4');
+// on phones the hero belt is drawn smaller; match the rest of the belt to it (1 on desktop, so nothing changes there)
+var BS=1;
+function applyBeltScale(){
+  var w=line4.getBoundingClientRect().width;BS=w>0?Math.min(1,w/520):1;
+  var sw=function(id,v){var e=document.getElementById(id);if(e)e.setAttribute('stroke-width',v*BS);};
+  ['flowOut','connOut'].forEach(function(id){sw(id,22);});
+  ['flowBg','flowFill','flowRidge','connBg','connFill','connRidge'].forEach(function(id){sw(id,18);});
+  ['flowRidge','connRidge'].forEach(function(id){var e=document.getElementById(id);if(e){e.setAttribute('stroke-dasharray',(2*BS)+' '+(12*BS));e.style.setProperty('--rs',(14*BS)+'px');}});
+  var rl=document.querySelector('#timeline .rail');if(rl){rl.style.setProperty('--bs',BS);rl.style.setProperty('--rs',(14*BS)+'px');}
+}
+applyBeltScale();
 function heroStartPage(){var lr=line4.getBoundingClientRect();return lr.top+118*(lr.width/520)+window.scrollY;}
 function markC(){return Math.min(heroStartPage(),window.innerHeight*0.6);}
 // timeline fill on scroll
@@ -550,9 +563,9 @@ function onScroll(){
 var conn=document.getElementById('connector'),cBg=document.getElementById('connBg'),cFill=document.getElementById('connFill'),cMach=document.getElementById('connMachine'),rail=tl.querySelector('.rail'),cLen=0;
 function layoutConn(){
   var cr=conn.getBoundingClientRect(),rr=rail.getBoundingClientRect(),w=cr.width,h=cr.height,x0=rr.left+rr.width/2-cr.left,cx=w/2,r=24,y1=h*0.34;
-  var d='M'+x0+' -1 V'+(y1-r)+' Q'+x0+' '+y1+' '+(x0+r)+' '+y1+' H'+(cx-r)+' Q'+cx+' '+y1+' '+cx+' '+(y1+r)+' V'+(h-82);
+  var d='M'+x0+' -1 V'+(y1-r)+' Q'+x0+' '+y1+' '+(x0+r)+' '+y1+' H'+(cx-r)+' Q'+cx+' '+y1+' '+cx+' '+(y1+r)+' V'+(h-82*BS);
   cBg.setAttribute('d',d);cFill.setAttribute('d',d);document.getElementById('connOut').setAttribute('d',d);document.getElementById('connRidge').setAttribute('d',d);
-  cMach.setAttribute('transform','translate('+cx+' '+h+')');
+  cMach.setAttribute('transform','translate('+cx+' '+h+')'+(BS<1?' scale('+BS+')':''));
   cLen=cFill.getTotalLength();cFill.style.strokeDasharray=cLen;
 }
 function onConn(){
@@ -561,14 +574,14 @@ function onConn(){
 }
 layoutConn();
 window.addEventListener('scroll',function(){onScroll();onConn();},{passive:true});
-window.addEventListener('resize',function(){onScroll();layoutConn();onConn();});onScroll();onConn();
+window.addEventListener('resize',function(){applyBeltScale();onScroll();layoutConn();onConn();});onScroll();onConn();
 
 // belt from the machine's output to the timeline
 var flow=document.getElementById('flow'),fBg=document.getElementById('flowBg'),fFill=document.getElementById('flowFill'),fstart=document.getElementById('flowStart'),strip=document.querySelector('.strip'),pts=[],fLen=0,fBest=0;
 function layoutFlow(){
   var sy0=window.scrollY,fr=fstart.getBoundingClientRect(),rr=rail.getBoundingClientRect(),st=strip.getBoundingClientRect();
   var sx=fr.left+window.scrollX,sy=fr.top+sy0,rx=rr.left+rr.width/2+window.scrollX,ry=rr.top+sy0+1,my=st.bottom+sy0+48,r=28;
-  if(Math.abs(sx-rx)<2*r){r=0}
+  if(Math.abs(sx-rx)<2*r){r=BS<1?Math.abs(sx-rx)/2:0}
   var d='M'+sx+' '+sy+' V'+(my-r)+' Q'+sx+' '+my+' '+(sx-r)+' '+my+' H'+(rx+r)+' Q'+rx+' '+my+' '+rx+' '+(my+r)+' V'+ry;
   flow.setAttribute('width',document.documentElement.scrollWidth);flow.setAttribute('height',ry+10);
   fBg.setAttribute('d',d);fFill.setAttribute('d',d);document.getElementById('flowOut').setAttribute('d',d);document.getElementById('flowRidge').setAttribute('d',d);fLen=fFill.getTotalLength();fFill.style.strokeDasharray=fLen;
@@ -577,7 +590,7 @@ function layoutFlow(){
 }
 // keep the moving ridges continuous where the belt pieces meet
 function syncRidges(){
-  var hr=document.getElementById('heroRidge'),Lh=hr?hr.getTotalLength():0,mod=function(v){return ((v%14)+14)%14;};
+  var hr=document.getElementById('heroRidge'),P=14*BS,Lh=hr?hr.getTotalLength()*BS:0,mod=function(v){return ((v%P)+P)%P;};
   var railH=rail.getBoundingClientRect().height;
   document.getElementById('flowRidge').style.setProperty('--o',mod(Lh)+'px');
   rail.style.setProperty('--rp',(-mod(Lh+fLen))+'px');
@@ -599,7 +612,7 @@ if(document.fonts)document.fonts.ready.then(function(){layoutFlow();onFlow();lay
 // boxes travel the whole belt on a loop: top belt, down the page, past every step, into the end machine
 (function(){
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var hr=document.getElementById('heroRidge'),flowLayer=document.getElementById('flowBoxes'),over=line4.querySelector('.over'),pool=[],MAX=40;
+  var hr=document.getElementById('heroRidge'),flowLayer=document.getElementById('flowBoxes'),over=line4.querySelector('.over'),pool=[],MAX=80;
   for(var i=0;i<MAX;i++){
     var b={};
     ['h','f','r','c'].forEach(function(k){var e=document.createElement('span');e.className='bx';b[k]=e;});
@@ -610,17 +623,19 @@ if(document.fonts)document.fonts.ready.then(function(){layoutFlow();onFlow();lay
   var outCols=['#1F8A5B','#FFFFFF','#C2620E'];
   function pick(i,k){var h=(Math.imul(i+1,2654435761)^Math.imul(k+7,40503))>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h=(h^(h>>>13))>>>0;return outCols[h%3];}
   function heroCol(fr,out){return fr<0.119?cols[0]:fr<0.266?cols[1]:fr<0.645?cols[2]:out===null?cols[3]:out;}
-  function put(e,x,y,col){e.style.display='block';e.style.transform='translate('+(x-8)+'px,'+(y-8)+'px)';if(e._c!==col){e.style.background=col;e._c=col;}}
+  function put(e,x,y,col,k){var h=k||8;e.style.display='block';e.style.transform='translate('+(x-h)+'px,'+(y-h)+'px)';if(e._c!==col){e.style.background=col;e._c=col;}}
+  var sized=0;function sizeBoxes(){if(sized===BS)return;sized=BS;pool.forEach(function(b){['f','r','c'].forEach(function(k){var e=b[k];e.style.width=e.style.height=(16*BS)+'px';e.style.borderWidth=(2*BS)+'px';e.style.borderRadius=(4*BS)+'px';});});}
   function hide(e){if(e.style.display!=='none')e.style.display='none';}
   function frame(t){
-    var Lh=hr.getTotalLength(),Lf=fLen,Lr=rail.offsetHeight,Lc=Math.max(0,cLen-4),total=Lh+Lf+Lr+Lc;
+    sizeBoxes();
+    var S=BS,K=8*S,Lu=hr.getTotalLength(),Lh=Lu*S,Lf=fLen,Lr=rail.offsetHeight,Lc=Math.max(0,cLen-4),total=Lh+Lf+Lr+Lc;
     var v=Lh/10,gap=v*2.5,n=Math.min(MAX,Math.ceil(total/gap)+1),cyc=n*gap,T=t/1000;
     for(var i=0;i<MAX;i++){
-      var raw=v*T+i*gap,b=pool[i],g=i<n?(raw%cyc):Infinity,p,out=pick(i,Math.floor(raw/cyc)),s4=Lh-90;
-      if(g<Lh){p=hr.getPointAtLength(g);put(b.h,p.x,p.y,heroCol(g/Lh,g>=s4?out:null));hide(b.f);hide(b.r);hide(b.c);}
-      else if(g<Lh+Lf){p=fFill.getPointAtLength(g-Lh);put(b.f,p.x,p.y,out);hide(b.h);hide(b.r);hide(b.c);}
-      else if(g<Lh+Lf+Lr){put(b.r,rail.offsetLeft+rail.offsetWidth/2,rail.offsetTop+(g-Lh-Lf),out);hide(b.h);hide(b.f);hide(b.c);}
-      else if(g<total){p=cFill.getPointAtLength(g-Lh-Lf-Lr);put(b.c,p.x,p.y,out);hide(b.h);hide(b.f);hide(b.r);}
+      var raw=v*T+i*gap,b=pool[i],g=i<n?(raw%cyc):Infinity,p,out=pick(i,Math.floor(raw/cyc)),s4=Lu-90;
+      if(g<Lh){var gu=g/S;p=hr.getPointAtLength(gu);put(b.h,p.x,p.y,heroCol(gu/Lu,gu>=s4?out:null));hide(b.f);hide(b.r);hide(b.c);}
+      else if(g<Lh+Lf){p=fFill.getPointAtLength(g-Lh);put(b.f,p.x,p.y,out,K);hide(b.h);hide(b.r);hide(b.c);}
+      else if(g<Lh+Lf+Lr){put(b.r,rail.offsetLeft+rail.offsetWidth/2,rail.offsetTop+(g-Lh-Lf),out,K);hide(b.h);hide(b.f);hide(b.c);}
+      else if(g<total){p=cFill.getPointAtLength(g-Lh-Lf-Lr);put(b.c,p.x,p.y,out,K);hide(b.h);hide(b.f);hide(b.r);}
       else{hide(b.h);hide(b.f);hide(b.r);hide(b.c);}
     }
     requestAnimationFrame(frame);
