@@ -282,9 +282,9 @@ async function stats(request, env) {
        FROM events WHERE created_at >= datetime('now','-14 days') GROUP BY d ORDER BY d DESC`),
     q(`SELECT date(created_at) d, COUNT(*) n FROM signups WHERE created_at >= datetime('now','-14 days') GROUP BY d`),
     q(`SELECT detail button, COUNT(DISTINCT vid) clicked FROM events WHERE type='get_started' AND created_at >= ${since} GROUP BY detail ORDER BY clicked DESC`),
-    q(`SELECT created_at, name, email, business_name, sells, revenue, platforms, other_platforms, price_seen, clicked_from,
-       COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, utm_campaign, country, device
-       FROM signups ORDER BY id DESC LIMIT 200`),
+    q(`SELECT created_at, sells, revenue, platforms, price_seen, clicked_from,
+       COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, utm_campaign, device
+       FROM signups WHERE created_at >= ${since} ORDER BY id DESC LIMIT 500`),
   ]);
 
   const sMap = Object.fromEntries(signTier.map((r) => [r.variant, r.n]));
@@ -300,8 +300,19 @@ async function stats(request, env) {
   const dMap = Object.fromEntries(signDay.map((r) => [r.d, r.n]));
   const dayRows = byDay.map((r) => [r.d, r.visitors, r.clicked, dMap[r.d] || 0]);
   const fromRows = byFrom.map((r) => [r.button || "(unknown)", r.clicked]);
-  const recentRows = recent.map((r) => [r.created_at, r.name, r.email, r.business_name, r.sells, r.revenue,
-    [r.platforms, r.other_platforms].filter(Boolean).join(" · "), r.price_seen ? "$" + r.price_seen : "", r.clicked_from, r.source, r.utm_campaign, r.country, r.device]);
+  // Anonymous only: no names, emails, business names, websites or free-text answers on this page.
+  const tally = (vals) => {
+    const m = {};
+    vals.forEach((v) => { if (v) m[v] = (m[v] || 0) + 1; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  };
+  const total = recent.length;
+  const share = (n) => pct(n, total);
+  const sellsRows = tally(recent.map((r) => r.sells)).map(([k, n]) => [k, n, share(n)]);
+  const revOrder = ["Not selling yet", "Under $1K", "$1K to $5K", "$5K to $20K", "$20K to $100K", "Over $100K"];
+  const revRows = tally(recent.map((r) => r.revenue)).sort((a, b) => revOrder.indexOf(a[0]) - revOrder.indexOf(b[0])).map(([k, n]) => [k, n, share(n)]);
+  const platRows = tally(recent.flatMap((r) => (r.platforms || "").split(",").map((x) => x.trim()))).map(([k, n]) => [k, n, share(n)]);
+  const recentRows = recent.slice(0, 50).map((r) => [r.created_at, r.sells, r.revenue, r.price_seen ? "$" + Number(r.price_seen).toLocaleString("en-US") : "", r.clicked_from, r.source, r.utm_campaign, r.device]);
 
   const link = (d, label) => `<a href="/stats${d ? "?days=" + d : ""}"${d === days ? ' class="on"' : ""}>${label}</a>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -312,7 +323,7 @@ p.sub{color:#56606A;margin:0 0 16px}.ranges a{display:inline-block;margin-right:
 .ranges a.on{background:#12161C;color:#fff;border-color:#12161C}
 table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #DCE4E2;border-radius:10px;overflow:hidden;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #EDF1F0;vertical-align:top}th{background:#F7FAF9;font-size:13px;color:#56606A;font-weight:600}
-.wide{overflow-x:auto}.empty{color:#56606A}.note{color:#56606A;font-size:13px;line-height:1.6;margin-top:28px}a{color:#1F8A5B}
+.wide{overflow-x:auto}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.empty{color:#56606A}.note{color:#56606A;font-size:13px;line-height:1.6;margin-top:28px}a{color:#1F8A5B}
 </style></head><body><main>
 <h1>BizGauge test results</h1>
 <p class="sub">Unique visitors, excluding bots and browsers marked as internal. Updated live.</p>
@@ -325,9 +336,16 @@ ${table(["Source", "Campaign", "Visitors", "Clicked Get started", "Signed up", "
 ${table(["Button", "Visitors who clicked"], fromRows)}
 <h2>Last 14 days</h2>
 ${table(["Date (UTC)", "Visitors", "Clicked Get started", "Signed up"], dayRows)}
-<h2>Sign-ups <a href="/stats.csv" style="font-size:14px;font-weight:400;margin-left:8px">Download CSV</a></h2>
-<div class="wide">${table(["Time (UTC)", "Name", "Email", "Business", "Sells", "Revenue", "Platforms", "Price seen", "Button", "Source", "Campaign", "Country", "Device"], recentRows)}</div>
-<p class="note">To stop counting your own visits, open the site once in each browser you use with ?internal=1 on the end of the address (for example bizgauge.shop/?internal=1).</p>
+<h2>Who is signing up</h2>
+<div class="grid3">
+<div>${table(["What they sell", "Sign-ups", "Share"], sellsRows)}</div>
+<div>${table(["Monthly revenue", "Sign-ups", "Share"], revRows)}</div>
+<div>${table(["Platforms used", "Sign-ups", "Share"], platRows)}</div>
+</div>
+<h2>Latest sign-ups (anonymous)</h2>
+<div class="wide">${table(["Time (UTC)", "Sells", "Revenue", "Price seen", "Button", "Source", "Campaign", "Device"], recentRows)}</div>
+<p class="note">Names, emails, business names, websites and written answers are not shown on this page. <a href="/stats.csv">Download the full sign-up list (CSV)</a> to see them.</p>
+<p class="note" style="margin-top:10px">To stop counting your own visits, open the site once in each browser you use with ?internal=1 on the end of the address (for example bizgauge.shop/?internal=1).</p>
 </main></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex" } });
 }
