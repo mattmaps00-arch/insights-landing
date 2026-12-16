@@ -21,6 +21,20 @@ const YEAR = 60 * 60 * 24 * 365;
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|quora link|whatsapp|discord|telegram|vkshare|headless|lighthouse|pingdom|uptime|monitor|curl|wget|python|go-http|node-fetch/i;
 
+// Visitors from these places see the cookie banner before any Meta code loads (EU/EEA, UK, Switzerland).
+const CONSENT_COUNTRIES = new Set(["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]);
+
+function pageFlags(request, internal) {
+  const cc = String((request.cf && request.cf.country) || "").toUpperCase();
+  const eu = !cc || cc.length !== 2 || CONSENT_COUNTRIES.has(cc) || /^(XX|T1|EU)$/.test(cc);
+  return `<script>window.BG={eu:${eu ? "true" : "false"},internal:${internal ? "true" : "false"}};</script>`;
+}
+
+function withFlags(res, request, internal) {
+  if (!(res.headers.get("content-type") || "").includes("text/html")) return res;
+  return new HTMLRewriter().on("head", { element(el) { el.prepend(pageFlags(request, internal), { html: true }); } }).transform(res);
+}
+
 function clean(v, max = 300) {
   if (typeof v !== "string") return "";
   return v.trim().slice(0, max);
@@ -193,6 +207,7 @@ async function servePage(request, env, ctx) {
   let out = res;
   if ((res.headers.get("content-type") || "").includes("text/html")) {
     out = new HTMLRewriter()
+      .on("head", { element(el) { el.prepend(pageFlags(request, internal), { html: true }); } })
       .on("[data-price]", { element(el) { el.setInnerContent(price); } })
       .on('meta[property="og:image"], meta[name="twitter:image"]', { element(el) { el.setAttribute("content", origin + "/og.png"); } })
       .on('meta[property="og:url"]', { element(el) { el.setAttribute("content", origin + url.pathname); } })
@@ -473,6 +488,7 @@ export default {
     if (p === "/stats.csv") return statsCsv(request, env);
     if (p === "/stats/reset") return statsReset(request, env);
     if (p === "/" || p === "/index.html" || p === "/start" || p === "/start.html" || p === "/start/") return servePage(request, env, ctx);
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    return withFlags(res, request, cookies(request)[SKIP_COOKIE] === "1");
   },
 };
