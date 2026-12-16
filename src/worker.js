@@ -409,7 +409,7 @@ async function stats(request, env) {
   // Each person's first sign-up only: one per email and one per browser, so repeat submissions don't count twice.
   const FIRSTS = "(SELECT * FROM signups WHERE id IN (SELECT MIN(id) FROM signups GROUP BY lower(email))"
     + " AND id IN (SELECT MIN(id) FROM signups GROUP BY COALESCE(NULLIF(vid, ''), 'e:' || lower(email))))";
-  const [byTier, signTier, bySource, signSource, byDay, signDay, byFrom, recent, repeatTier, repeatClicks, signRepeat] = await Promise.all([
+  const [byTier, signTier, bySource, signSource, byDay, signDay, byFrom, recent, repeatTier, repeatClicks, signRepeat, byAd, signAd] = await Promise.all([
     q(`SELECT variant, price, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
        FROM events WHERE created_at >= ${since} GROUP BY variant, price ORDER BY CAST(price AS INTEGER)`),
     q(`SELECT variant, COUNT(*) n FROM ${FIRSTS} WHERE created_at >= ${since} GROUP BY variant`),
@@ -432,6 +432,9 @@ async function stats(request, env) {
     q(`SELECT COUNT(*) clickers, SUM(n) clicks, SUM(CASE WHEN n > 1 THEN 1 ELSE 0 END) repeat_clickers
        FROM (SELECT vid, COUNT(*) n FROM events WHERE type='get_started' AND created_at >= ${since} GROUP BY vid)`),
     q(`SELECT (SELECT COUNT(*) FROM signups WHERE created_at >= ${since}) forms, (SELECT COUNT(*) FROM ${FIRSTS} WHERE created_at >= ${since}) people`),
+    q(`SELECT utm_content ad, COALESCE(NULLIF(utm_term,''),'') adset, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
+       FROM events WHERE utm_content <> '' AND created_at >= ${since} GROUP BY 1, 2 ORDER BY visitors DESC LIMIT 30`),
+    q(`SELECT utm_content ad, COALESCE(NULLIF(utm_term,''),'') adset, COUNT(*) n FROM ${FIRSTS} WHERE utm_content <> '' AND created_at >= ${since} GROUP BY 1, 2`),
   ]);
 
   const sMap = Object.fromEntries(signTier.map((r) => [r.variant, r.n]));
@@ -444,6 +447,12 @@ async function stats(request, env) {
     const s = srcMap[r.source + "|" + r.campaign] || 0;
     return [r.source, r.campaign, r.visitors, r.clicked, s, pct(s, r.visitors)];
   });
+  const adMap = Object.fromEntries(signAd.map((r) => [r.ad + "|" + r.adset, r.n]));
+  const adRows = byAd.map((r) => {
+    const s = adMap[r.ad + "|" + r.adset] || 0;
+    return [r.ad, r.adset, r.visitors, r.clicked, pct(r.clicked, r.visitors), s, pct(s, r.visitors)];
+  });
+  const UTM = "utm_source=meta&utm_medium=paid&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}";
   const dMap = Object.fromEntries(signDay.map((r) => [r.d, r.n]));
   const dayRows = byDay.map((r) => [r.d, r.visitors, r.clicked, dMap[r.d] || 0]);
   const fromRows = byFrom.map((r) => [r.button || "(unknown)", r.clicked]);
@@ -481,7 +490,11 @@ p.sub{color:#56606A;margin:0 0 16px}.ranges a{display:inline-block;margin-right:
 .ranges a.on{background:#12161C;color:#fff;border-color:#12161C}
 table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #DCE4E2;border-radius:10px;overflow:hidden;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #EDF1F0;vertical-align:top}th{background:#F7FAF9;font-size:13px;color:#56606A;font-weight:600}
-.wide{overflow-x:auto}.banner{background:#DCEFE4;border:1px solid #1F8A5B;color:#0F5C3A;padding:10px 14px;border-radius:10px;margin:10px 0 16px;font-weight:600}
+.wide{overflow-x:auto}.track{background:#fff;border:1px solid #DCE4E2;border-radius:10px;padding:16px 18px}.track p{margin:0 0 12px;color:#353D47;line-height:1.55}.track p.small{font-size:13px;color:#56606A;margin:12px 0 0}
+.track .tr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.track .lbl{width:120px;font-weight:600;font-size:13px;color:#56606A}
+.track code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#F1F6F5;border:1px solid #DCE4E2;border-radius:6px;padding:7px 10px;word-break:break-all;flex:1;min-width:200px}
+.track p code{display:inline;padding:1px 5px;min-width:0;font-size:12px}
+.track button{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid #12161C;background:#fff;cursor:pointer}.banner{background:#DCEFE4;border:1px solid #1F8A5B;color:#0F5C3A;padding:10px 14px;border-radius:10px;margin:10px 0 16px;font-weight:600}
 .reset{background:#fff;border:1px solid #DCE4E2;border-radius:10px;padding:16px 18px}.reset p{margin:0 0 10px;color:#353D47}
 .reset .chk{display:flex;gap:8px;align-items:center;margin-bottom:12px;color:#353D47}.reset .row{display:flex;gap:10px;flex-wrap:wrap}
 .reset input[type=text]{font:inherit;padding:9px 12px;border:1px solid #C9D3D0;border-radius:8px;min-width:220px}
@@ -495,6 +508,8 @@ ${resetMsg ? `<p class="banner">${esc(resetMsg)}</p>` : ""}
 ${table(["Tier", "Price", "Visitors", "Clicked Get started", "Click rate", "Signed up", "Of clickers", "Of visitors"], tierRows)}
 <h2>By ad source</h2>
 ${table(["Source", "Campaign", "Visitors", "Clicked Get started", "Signed up", "Sign-up rate"], sourceRows)}
+<h2>By ad</h2>
+${table(["Ad", "Ad set", "Visitors", "Clicked Get started", "Click rate", "Signed up", "Sign-up rate"], adRows)}
 <h2>Which Get started button</h2>
 ${table(["Button", "Visitors who clicked"], fromRows)}
 <h2>Last 14 days</h2>
@@ -512,6 +527,13 @@ ${table(["Tier", "Price", "Unique visitors", "Homepage loads", "Loads per visito
 <h2>Latest sign-ups (anonymous)</h2>
 <div class="wide">${table(["Time (UTC)", "Sells", "Revenue", "Price seen", "Button", "Source", "Campaign", "Device"], recentRows)}</div>
 <p class="note">Names, emails, business names, websites and written answers are not shown on this page. <a href="/stats.csv">Download the full sign-up list (CSV)</a> to see them.</p>
+<h2>Ad tracking link</h2>
+<div class="track">
+<p>In Meta Ads Manager, at the <b>ad</b> level, scroll to <b>Tracking</b>. Use the website URL below, and paste the URL parameters into the <b>URL parameters</b> box. Meta fills in the campaign, ad set and ad names for every click, so the tables above can tell your ads apart.</p>
+<div class="tr"><span class="lbl">Website URL</span><code id="tUrl">https://bizgauge.shop</code><button type="button" data-copy="tUrl">Copy</button></div>
+<div class="tr"><span class="lbl">URL parameters</span><code id="tUtm">${esc(UTM)}</code><button type="button" data-copy="tUtm">Copy</button></div>
+<p class="small">For other platforms, change <code>utm_source=meta</code> to the platform name (for example <code>utm_source=google</code> or <code>utm_source=reddit</code>) and type the campaign and ad names in place of the curly-bracket parts. Do not add <code>?internal=1</code> to ad links.</p>
+</div>
 <h2>Reset data</h2>
 <form class="reset" method="post" action="/stats/reset">
 <p>Deletes every visit and click so counting starts again from zero. Use this right before you start sending real traffic.</p>
@@ -519,7 +541,7 @@ ${table(["Tier", "Price", "Unique visitors", "Homepage loads", "Loads per visito
 <div class="row"><input type="text" name="confirm" placeholder="Type RESET to confirm" autocomplete="off" spellcheck="false"><button type="submit">Reset data</button></div>
 </form>
 <p class="note" style="margin-top:10px">To stop counting your own visits, open the site once in each browser you use with ?internal=1 on the end of the address (for example bizgauge.shop/?internal=1).</p>
-</main></body></html>`;
+</main><script>document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.dataset.copy).textContent;navigator.clipboard.writeText(t).then(function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o;},1500);});});});</script></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex" } });
 }
 
