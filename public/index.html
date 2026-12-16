@@ -153,7 +153,7 @@ header{position:relative;z-index:20}
 .strip,.hero,.process-head,.timeline{position:relative;z-index:1}
 .strip-in{position:relative;z-index:2}
 .process-head{padding-left:72px}
-@media (max-width:760px){.line4{transform:scale(.66);transform-origin:top center;margin-bottom:-142px}.process-head{padding-left:48px;padding-right:20px}}
+@media (max-width:760px){.line4{transform:scale(.66);transform-origin:top center;margin-bottom:-142px}.process-head{padding-left:48px;padding-right:20px}.strip{display:none}.hero{padding-bottom:40px}#how{padding-top:48px}}
 /* connects to */
 .connects{background:#fff;border:2px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);padding:28px}
 .connects h4{font-family:Archivo,sans-serif;font-size:26px;font-weight:800;margin:0 0 6px;letter-spacing:-0.02em}
@@ -328,16 +328,16 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 <div class="line4-wrap" aria-label="Illustration: a business shown as a two-level conveyor belt, with a scanner measuring each step and revenue coming out at the end">
 <div class="line4" id="line4">
 <svg viewBox="0 0 520 420" aria-hidden="true">
-<path d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/>
-<path d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+<path id="heroOut" d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="#12161C" stroke-width="22" stroke-linejoin="round"/>
+<path id="heroBg" d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
 <path id="heroFill" d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="#1F8A5B" stroke-width="18"/>
 <path id="heroRidge" class="belt-ridges" d="M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H100 Q60 236 60 276 V420" fill="none" stroke="rgba(18,22,28,.25)" stroke-width="18" stroke-dasharray="2 12"/>
 </svg>
-<svg class="over" viewBox="0 0 520 420" aria-hidden="true"><g><rect x="12" y="60" width="14" height="22" rx="3" fill="#fff" stroke="#12161C" stroke-width="2.5"/><rect x="2" y="78" width="64" height="76" rx="10" fill="#fff" stroke="#12161C" stroke-width="2.5"/><rect x="58" y="104" width="10" height="28" rx="2" fill="#12161C"/><circle class="mlight" cx="18" cy="96" r="5" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><circle class="mlight" style="animation-delay:-.4s" cx="34" cy="96" r="5" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><g transform="translate(30 132)"><circle r="10" fill="#fff" stroke="#12161C" stroke-width="2.5"/><g class="mgear"><path d="M0 -10V10M-10 0H10M-7 -7L7 7M-7 7L7 -7" stroke="#12161C" stroke-width="2"/></g><circle r="3" fill="#12161C"/></g></g><path d="M142 131 V80 Q142 68 154 68 H186 Q198 68 198 80 V131" fill="none" stroke="#12161C" stroke-width="3"/><rect x="150" y="62" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M161 74 L148 129 H192 L179 74 Z" fill="#2BA572"/><path d="M302 131 V80 Q302 68 314 68 H346 Q358 68 358 80 V131" fill="none" stroke="#12161C" stroke-width="3"/><rect x="310" y="62" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M321 74 L308 129 H352 L339 74 Z" fill="#2BA572"/><path d="M252 249 V198 Q252 186 264 186 H296 Q308 186 308 198 V249" fill="none" stroke="#12161C" stroke-width="3"/><rect x="260" y="180" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M271 192 L258 247 H302 L289 192 Z" fill="#2BA572"/><path d="M73 302 H22 Q10 302 10 314 V346 Q10 358 22 358 H73" fill="none" stroke="#12161C" stroke-width="3"/><rect x="4" y="310" width="11" height="40" rx="3" fill="#12161C"/><path class="beam" d="M16 321 L71 308 V352 L16 339 Z" fill="#2BA572"/></svg>
+<svg class="over" viewBox="0 0 520 420" aria-hidden="true"><g><rect x="12" y="60" width="14" height="22" rx="3" fill="#fff" stroke="#12161C" stroke-width="2.5"/><rect x="2" y="78" width="64" height="76" rx="10" fill="#fff" stroke="#12161C" stroke-width="2.5"/><rect x="58" y="104" width="10" height="28" rx="2" fill="#12161C"/><circle class="mlight" cx="18" cy="96" r="5" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><circle class="mlight" style="animation-delay:-.4s" cx="34" cy="96" r="5" fill="#DCE4E2" stroke="#12161C" stroke-width="2"/><g transform="translate(30 132)"><circle r="10" fill="#fff" stroke="#12161C" stroke-width="2.5"/><g class="mgear"><path d="M0 -10V10M-10 0H10M-7 -7L7 7M-7 7L7 -7" stroke="#12161C" stroke-width="2"/></g><circle r="3" fill="#12161C"/></g></g><path d="M142 131 V80 Q142 68 154 68 H186 Q198 68 198 80 V131" fill="none" stroke="#12161C" stroke-width="3"/><rect x="150" y="62" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M161 74 L148 129 H192 L179 74 Z" fill="#2BA572"/><path d="M302 131 V80 Q302 68 314 68 H346 Q358 68 358 80 V131" fill="none" stroke="#12161C" stroke-width="3"/><rect x="310" y="62" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M321 74 L308 129 H352 L339 74 Z" fill="#2BA572"/><path d="M252 249 V198 Q252 186 264 186 H296 Q308 186 308 198 V249" fill="none" stroke="#12161C" stroke-width="3"/><rect x="260" y="180" width="40" height="11" rx="3" fill="#12161C"/><path class="beam" d="M271 192 L258 247 H302 L289 192 Z" fill="#2BA572"/><g id="scan4"><path d="M73 302 H22 Q10 302 10 314 V346 Q10 358 22 358 H73" fill="none" stroke="#12161C" stroke-width="3"/><rect x="4" y="310" width="11" height="40" rx="3" fill="#12161C"/><path class="beam" d="M16 321 L71 308 V352 L16 339 Z" fill="#2BA572"/></g></svg>
 <div class="scard" style="left:103px;top:2px"><small>Step 1 · Traffic</small><b>9,400</b></div>
 <div class="scard warn" style="left:263px;top:2px"><small>Step 2 · Conversion</small><b>2.2%</b></div>
 <div class="scard" style="left:213px;top:130px"><small>Step 3 · Retention</small><b>8.0 mo</b></div>
-<div class="scard out" style="left:96px;top:292px"><small>Monthly revenue</small><b>$81.1K</b></div>
+<div class="scard out" id="revCard" style="left:96px;top:292px"><small>Monthly revenue</small><b>$81.1K</b></div>
 <span id="flowStart"></span>
 </div>
 </div>
@@ -540,9 +540,21 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 // where the front of the green fill sits on screen: the start of the top belt, or 60% down on short screens
 var line4=document.getElementById('line4');
 // on phones the hero belt is drawn smaller; match the rest of the belt to it (1 on desktop, so nothing changes there)
-var BS=1;
+var BS=1,HERO_IDS=['heroOut','heroBg','heroFill','heroRidge'],HERO_D=document.getElementById('heroRidge').getAttribute('d'),LREF=document.getElementById('heroRidge').getTotalLength();
+// phones: drop the belt straight down the left side into the side rail (one bend after the U-turn)
+function straightenHero(){
+  var d=HERO_D,X=60,sc=document.getElementById('scan4'),rc=document.getElementById('revCard'),rl=document.querySelector('#timeline .rail'),fs=document.getElementById('flowStart');
+  if(BS<1&&rl&&window.innerWidth<=560){
+    var lr=line4.getBoundingClientRect(),rr=rl.getBoundingClientRect(),x=(rr.left+rr.width/2-lr.left)/BS;
+    if(x>=-160&&x<60){X=Math.round(x*10)/10;d='M40 118 H430 Q470 118 470 158 V196 Q470 236 430 236 H'+(X+40)+' Q'+X+' 236 '+X+' 276 V420';}
+  }
+  HERO_IDS.forEach(function(id){var e=document.getElementById(id);if(e&&e.getAttribute('d')!==d)e.setAttribute('d',d);});
+  if(X<60){sc.setAttribute('transform','matrix(-1 0 0 1 '+(X+60)+' 0)');rc.style.left=(X+78)+'px';fs.style.left=X+'px';}
+  else{sc.removeAttribute('transform');rc.style.left='96px';fs.style.left='';}
+}
 function applyBeltScale(){
   var w=line4.getBoundingClientRect().width;BS=w>0?Math.min(1,w/520):1;
+  straightenHero();
   var sw=function(id,v){var e=document.getElementById(id);if(e)e.setAttribute('stroke-width',v*BS);};
   ['flowOut','connOut'].forEach(function(id){sw(id,22);});
   ['flowBg','flowFill','flowRidge','connBg','connFill','connRidge'].forEach(function(id){sw(id,18);});
@@ -580,7 +592,7 @@ window.addEventListener('resize',function(){applyBeltScale();onScroll();layoutCo
 var flow=document.getElementById('flow'),fBg=document.getElementById('flowBg'),fFill=document.getElementById('flowFill'),fstart=document.getElementById('flowStart'),strip=document.querySelector('.strip'),pts=[],fLen=0,fBest=0;
 function layoutFlow(){
   var sy0=window.scrollY,fr=fstart.getBoundingClientRect(),rr=rail.getBoundingClientRect(),st=strip.getBoundingClientRect();
-  var sx=fr.left+window.scrollX,sy=fr.top+sy0,rx=rr.left+rr.width/2+window.scrollX,ry=rr.top+sy0+1,my=st.bottom+sy0+48,r=28;
+  var sx=fr.left+window.scrollX,sy=fr.top+sy0,rx=rr.left+rr.width/2+window.scrollX,ry=rr.top+sy0+1,my=st.height>0?st.bottom+sy0+48:sy+40,r=28;
   if(Math.abs(sx-rx)<2*r){r=BS<1?Math.abs(sx-rx)/2:0}
   var d='M'+sx+' '+sy+' V'+(my-r)+' Q'+sx+' '+my+' '+(sx-r)+' '+my+' H'+(rx+r)+' Q'+rx+' '+my+' '+rx+' '+(my+r)+' V'+ry;
   flow.setAttribute('width',document.documentElement.scrollWidth);flow.setAttribute('height',ry+10);
@@ -632,7 +644,7 @@ if(document.fonts)document.fonts.ready.then(function(){layoutFlow();onFlow();lay
     var v=Lh/10,gap=v*2.5,n=Math.min(MAX,Math.ceil(total/gap)+1),cyc=n*gap,T=t/1000;
     for(var i=0;i<MAX;i++){
       var raw=v*T+i*gap,b=pool[i],g=i<n?(raw%cyc):Infinity,p,out=pick(i,Math.floor(raw/cyc)),s4=Lu-90;
-      if(g<Lh){var gu=g/S;p=hr.getPointAtLength(gu);put(b.h,p.x,p.y,heroCol(gu/Lu,gu>=s4?out:null));hide(b.f);hide(b.r);hide(b.c);}
+      if(g<Lh){var gu=g/S;p=hr.getPointAtLength(gu);put(b.h,p.x,p.y,heroCol(gu/LREF,gu>=s4?out:null));hide(b.f);hide(b.r);hide(b.c);}
       else if(g<Lh+Lf){p=fFill.getPointAtLength(g-Lh);put(b.f,p.x,p.y,out,K);hide(b.h);hide(b.r);hide(b.c);}
       else if(g<Lh+Lf+Lr){put(b.r,rail.offsetLeft+rail.offsetWidth/2,rail.offsetTop+(g-Lh-Lf),out,K);hide(b.h);hide(b.f);hide(b.c);}
       else if(g<total){p=cFill.getPointAtLength(g-Lh-Lf-Lr);put(b.c,p.x,p.y,out,K);hide(b.h);hide(b.f);hide(b.r);}
