@@ -54,7 +54,7 @@ async function sha256hex(str) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function capiUser(request, c, vid) {
+async function capiUser(request, c, vid, email) {
   const u = {
     client_ip_address: request.headers.get("cf-connecting-ip") || undefined,
     client_user_agent: request.headers.get("user-agent") || undefined,
@@ -67,14 +67,25 @@ async function capiUser(request, c, vid) {
   } catch {}
   if (fbc) u.fbc = fbc;
   if (vid) u.external_id = [await sha256hex(vid)];
+  if (email) u.em = [await sha256hex(email.trim().toLowerCase())]; // one-way hash, as Meta requires
   return u;
 }
 
+// Keeps a short log of Meta's replies (event names, status, reply text; no personal data) to spot problems.
 async function capiSend(env, events) {
   if (!events.length) return;
   const body = new URLSearchParams({ data: JSON.stringify(events), access_token: env.META_CAPI_TOKEN });
+  let status = 0, text = "";
   try {
-    await fetch(`${GRAPH}/${PIXEL_ID}/events`, { method: "POST", body });
+    const r = await fetch(`${GRAPH}/${PIXEL_ID}/events`, { method: "POST", body });
+    status = r.status;
+    text = (await r.text()).slice(0, 400);
+  } catch (e) {
+    text = String(e).slice(0, 400);
+  }
+  try {
+    await env.DB.prepare("INSERT INTO capi_log (events, status, body) VALUES (?, ?, ?)").bind(events.map((e) => e.event_name).join(","), status, text).run();
+    await env.DB.prepare("DELETE FROM capi_log WHERE id <= (SELECT MAX(id) - 200 FROM capi_log)").run();
   } catch {}
 }
 
@@ -321,7 +332,7 @@ async function signup(request, env, ctx) {
     const leadId = /^[A-Za-z0-9._-]{6,64}$/.test(String(data.eid || "")) ? String(data.eid) : crypto.randomUUID();
     const page = request.headers.get("referer") || new URL(request.url).origin + "/start";
     ctx.waitUntil((async () => {
-      const user_data = await capiUser(request, c, vid);
+      const user_data = await capiUser(request, c, vid, email);
       await capiSend(env, [{ event_name: "Lead", event_time: Math.floor(Date.now() / 1000), event_id: leadId, action_source: "website",
         event_source_url: page, user_data, custom_data: { content_name: "Early access" } }]);
     })());
