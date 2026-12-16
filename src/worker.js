@@ -460,7 +460,14 @@ async function statsCsv(request, env) {
 
 export default {
   async fetch(request, env, ctx) {
-    const p = new URL(request.url).pathname;
+    const u = new URL(request.url);
+    // One address only: send www.bizgauge.shop to bizgauge.shop, keeping the path and any ad tags,
+    // so each visitor has one cookie, one price and is counted once.
+    if (u.hostname.startsWith("www.")) {
+      u.hostname = u.hostname.slice(4);
+      return Response.redirect(u.toString(), 301);
+    }
+    const p = u.pathname;
     if (p === "/api/signup") return signup(request, env);
     if (p === "/stats") return stats(request, env);
     if (p === "/stats.csv") return statsCsv(request, env);
