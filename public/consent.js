@@ -66,6 +66,30 @@
     if (a) { e.preventDefault(); showBanner(); }
   });
 
+  // Real-person check for our own stats (no cookies, nothing sent to Meta): tells the site once
+  // per page that someone scrolled, tapped, typed or moved the mouse with the page open for 2 seconds.
+  // Most bots and site scanners never do this, so the stats page leaves them out.
+  if (!flags.internal) (function () {
+    var start = Date.now(), acted = false, sent = false;
+    var evs = ["pointerdown", "pointermove", "touchstart", "wheel", "keydown"];
+    function send() {
+      if (sent) return; sent = true;
+      var body = JSON.stringify({ path: location.pathname, ms: Date.now() - start });
+      try {
+        if (!(navigator.sendBeacon && navigator.sendBeacon("/api/human", new Blob([body], { type: "application/json" }))))
+          fetch("/api/human", { method: "POST", body: body, keepalive: true, headers: { "content-type": "application/json" } });
+      } catch (e) {}
+    }
+    function on(e) {
+      if (acted || !e.isTrusted) return;
+      acted = true;
+      evs.forEach(function (t) { removeEventListener(t, on, true); });
+      var wait = 2000 - (Date.now() - start);
+      if (wait <= 0) send(); else setTimeout(send, wait);
+    }
+    evs.forEach(function (t) { addEventListener(t, on, { capture: true, passive: true }); });
+  })();
+
   if (flags.internal) return;
   var choice = getChoice();
   if (choice === "granted") loadPixel();

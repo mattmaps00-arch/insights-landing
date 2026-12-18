@@ -289,6 +289,47 @@ async function servePage(request, env, ctx) {
   return new Response(out.body, { status: out.status, headers: h });
 }
 
+// ---- Real-person check -------------------------------------------------
+// consent.js calls this once per page, after a real scroll, tap, key press or mouse movement
+// with the page open for at least 2 seconds. Most bots and site scanners never do that,
+// so the stats page only counts visitors who have this mark.
+
+async function human(request, env) {
+  const none = new Response(null, { status: 204 });
+  if (request.method !== "POST") return new Response(null, { status: 405 });
+  const url = new URL(request.url);
+  const origin = request.headers.get("origin");
+  if (origin && origin !== url.origin) return new Response(null, { status: 403 });
+  const c = cookies(request);
+  const ua = request.headers.get("user-agent") || "";
+  if (c[SKIP_COOKIE] === "1" || BOT.test(ua)) return none;
+  let body = {};
+  try { body = await request.json(); } catch {}
+  try {
+    let [vid, tier] = (c[COOKIE] || "").split(".");
+    const fp = await fingerprint(env, request);
+    if (!vid || !/^[a-z0-9]{8,32}$/.test(vid)) {
+      // Browser that does not keep cookies: use the visitor matched earlier today.
+      const prev = await env.DB.prepare("SELECT vid, variant FROM events WHERE fp = ? ORDER BY id DESC LIMIT 1").bind(fp).first();
+      if (!prev) return none;
+      vid = prev.vid; tier = prev.variant;
+    }
+    const seen = await env.DB.prepare("SELECT 1 FROM events WHERE vid = ? AND type = 'human' LIMIT 1").bind(vid).first();
+    if (seen) return none;
+    // Copy the visitor's ad source and details from their first visit.
+    const first = await env.DB.prepare("SELECT * FROM events WHERE vid = ? ORDER BY id LIMIT 1").bind(vid).first();
+    if (!first) return none;
+    await logEvent(env, {
+      vid, tier: first.variant || tier, fp, type: "human",
+      path: clean(body.path || "", 60), detail: clean(String(body.ms || ""), 12),
+      src: { utm_source: first.utm_source, utm_medium: first.utm_medium, utm_campaign: first.utm_campaign,
+        utm_content: first.utm_content, utm_term: first.utm_term, referrer: first.referrer },
+      country: first.country, device: first.device,
+    });
+  } catch {}
+  return none;
+}
+
 // ---- Sign-ups ----------------------------------------------------------
 
 async function signup(request, env, ctx) {
@@ -409,31 +450,37 @@ async function stats(request, env) {
   // Each person's first sign-up only: one per email and one per browser, so repeat submissions don't count twice.
   const FIRSTS = "(SELECT * FROM signups WHERE id IN (SELECT MIN(id) FROM signups GROUP BY lower(email))"
     + " AND id IN (SELECT MIN(id) FROM signups GROUP BY COALESCE(NULLIF(vid, ''), 'e:' || lower(email))))";
+  const [filt] = await Promise.all([
+    q(`SELECT COUNT(DISTINCT vid) everyone, COUNT(DISTINCT CASE WHEN vid IN (SELECT vid FROM events WHERE type = 'human') THEN vid END) people
+       FROM events WHERE type IN ('view','get_started') AND created_at >= ${since}`),
+  ]);
+  const byCountry = await q(`SELECT COALESCE(NULLIF(country,''),'?') country, COUNT(DISTINCT vid) visitors FROM events
+       WHERE type = 'human' AND created_at >= ${since} GROUP BY 1 ORDER BY visitors DESC LIMIT 20`);
   const [byTier, signTier, bySource, signSource, byDay, signDay, byFrom, recent, repeatTier, repeatClicks, signRepeat, byAd, signAd] = await Promise.all([
     q(`SELECT variant, price, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
-       FROM events WHERE created_at >= ${since} GROUP BY variant, price ORDER BY CAST(price AS INTEGER)`),
+       FROM events WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND created_at >= ${since} GROUP BY variant, price ORDER BY CAST(price AS INTEGER)`),
     q(`SELECT variant, COUNT(*) n FROM ${FIRSTS} WHERE created_at >= ${since} GROUP BY variant`),
     q(`SELECT COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, COALESCE(NULLIF(utm_campaign,''),'') campaign,
        COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
-       FROM events WHERE created_at >= ${since} GROUP BY 1, 2 ORDER BY visitors DESC LIMIT 30`),
+       FROM events WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND created_at >= ${since} GROUP BY 1, 2 ORDER BY visitors DESC LIMIT 30`),
     q(`SELECT COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, COALESCE(NULLIF(utm_campaign,''),'') campaign, COUNT(*) n
        FROM ${FIRSTS} WHERE created_at >= ${since} GROUP BY 1, 2`),
     q(`SELECT date(created_at) d, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
-       FROM events WHERE created_at >= datetime('now','-14 days') GROUP BY d ORDER BY d DESC`),
+       FROM events WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND created_at >= datetime('now','-14 days') GROUP BY d ORDER BY d DESC`),
     q(`SELECT date(created_at) d, COUNT(*) n FROM ${FIRSTS} WHERE created_at >= datetime('now','-14 days') GROUP BY d`),
-    q(`SELECT detail button, COUNT(DISTINCT vid) clicked FROM events WHERE type='get_started' AND created_at >= ${since} GROUP BY detail ORDER BY clicked DESC`),
+    q(`SELECT detail button, COUNT(DISTINCT vid) clicked FROM events WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND type='get_started' AND created_at >= ${since} GROUP BY detail ORDER BY clicked DESC`),
     q(`SELECT created_at, sells, revenue, platforms, price_seen, clicked_from,
        COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, utm_campaign, device
        FROM ${FIRSTS} WHERE created_at >= ${since} ORDER BY id DESC LIMIT 500`),
     q(`SELECT variant, price, COUNT(*) visitors, SUM(loads) loads, SUM(CASE WHEN days > 1 THEN 1 ELSE 0 END) returned
        FROM (SELECT vid, variant, price, COUNT(*) loads, COUNT(DISTINCT date(created_at)) days FROM events
-             WHERE type='view' AND created_at >= ${since} GROUP BY vid, variant, price)
+             WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND type='view' AND created_at >= ${since} GROUP BY vid, variant, price)
        GROUP BY variant, price ORDER BY CAST(price AS INTEGER)`),
     q(`SELECT COUNT(*) clickers, SUM(n) clicks, SUM(CASE WHEN n > 1 THEN 1 ELSE 0 END) repeat_clickers
-       FROM (SELECT vid, COUNT(*) n FROM events WHERE type='get_started' AND created_at >= ${since} GROUP BY vid)`),
+       FROM (SELECT vid, COUNT(*) n FROM events WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND type='get_started' AND created_at >= ${since} GROUP BY vid)`),
     q(`SELECT (SELECT COUNT(*) FROM signups WHERE created_at >= ${since}) forms, (SELECT COUNT(*) FROM ${FIRSTS} WHERE created_at >= ${since}) people`),
     q(`SELECT utm_content ad, COALESCE(NULLIF(utm_term,''),'') adset, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
-       FROM events WHERE utm_content <> '' AND created_at >= ${since} GROUP BY 1, 2 ORDER BY visitors DESC LIMIT 30`),
+       FROM events WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND utm_content <> '' AND created_at >= ${since} GROUP BY 1, 2 ORDER BY visitors DESC LIMIT 30`),
     q(`SELECT utm_content ad, COALESCE(NULLIF(utm_term,''),'') adset, COUNT(*) n FROM ${FIRSTS} WHERE utm_content <> '' AND created_at >= ${since} GROUP BY 1, 2`),
   ]);
 
@@ -502,7 +549,8 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #EDF1F0;vertical-
 </style></head><body><main>
 <h1>BizGauge test results</h1>
 ${resetMsg ? `<p class="banner">${esc(resetMsg)}</p>` : ""}
-<p class="sub">Every number counts each person once, no matter how many times they reload or come back. Bots and browsers marked as internal are left out. Updated live.</p>
+<p class="sub">Every number counts each person once, no matter how many times they reload or come back. Only real people are counted: a visitor counts once they scroll, tap, type or move the mouse with the page open for at least 2 seconds. Browsers marked as internal are left out. Updated live.</p>
+<p class="sub">${esc(`${(filt[0] || {}).people || 0} real ${((filt[0] || {}).people || 0) === 1 ? "visitor" : "visitors"} counted. ${((filt[0] || {}).everyone || 0) - ((filt[0] || {}).people || 0)} more opened the page but never scrolled, tapped or moved the mouse (likely bots or site scanners), so they are left out.`)}</p>
 <div class="ranges">${link(0, "All time")}${link(1, "Last 24 hours")}${link(7, "Last 7 days")}${link(30, "Last 30 days")}</div>
 <h2>By price tier</h2>
 ${table(["Tier", "Price", "Visitors", "Clicked Get started", "Click rate", "Signed up", "Of clickers", "Of visitors"], tierRows)}
@@ -510,6 +558,9 @@ ${table(["Tier", "Price", "Visitors", "Clicked Get started", "Click rate", "Sign
 ${table(["Source", "Campaign", "Visitors", "Clicked Get started", "Signed up", "Sign-up rate"], sourceRows)}
 <h2>By ad</h2>
 ${table(["Ad", "Ad set", "Visitors", "Clicked Get started", "Click rate", "Signed up", "Sign-up rate"], adRows)}
+<h2>Where real visitors are</h2>
+${table(["Country", "Visitors"], byCountry.map((r) => [r.country, r.visitors]))}
+<p class="note" style="margin-top:10px">Your Meta ads only run in the United States, so visitors from other countries did not come from the ads.</p>
 <h2>Which Get started button</h2>
 ${table(["Button", "Visitors who clicked"], fromRows)}
 <h2>Last 14 days</h2>
@@ -589,6 +640,7 @@ export default {
     }
     const p = u.pathname;
     if (p === "/api/signup") return signup(request, env, ctx);
+    if (p === "/api/human") return human(request, env);
     if (p === "/stats") return stats(request, env);
     if (p === "/stats.csv") return statsCsv(request, env);
     if (p === "/stats/reset") return statsReset(request, env);
