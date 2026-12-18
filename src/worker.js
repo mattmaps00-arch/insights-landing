@@ -9,7 +9,7 @@
 // Set active: true on each tier to include in the test. Visitors are split
 // evenly between active tiers and keep the same tier on return visits.
 const TIERS = {
-  low: { price: 79, active: true },
+  low: { price: 39, active: true },
   mid: { price: 249, active: false },
   high: { price: 1249, active: false },
 };
