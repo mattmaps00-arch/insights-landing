@@ -305,6 +305,9 @@ async function human(request, env) {
   if (c[SKIP_COOKIE] === "1" || BOT.test(ua)) return none;
   let body = {};
   try { body = await request.json(); } catch {}
+  const isTime = body.kind === "time";
+  const ms = Math.round(Number(body.ms) || 0);
+  if (isTime && (ms < 1000 || ms > 1800000)) return none; // under 1s or over 30 min in one report: ignore
   try {
     let [vid, tier] = (c[COOKIE] || "").split(".");
     const fp = await fingerprint(env, request);
@@ -314,14 +317,16 @@ async function human(request, env) {
       if (!prev) return none;
       vid = prev.vid; tier = prev.variant;
     }
-    const seen = await env.DB.prepare("SELECT 1 FROM events WHERE vid = ? AND type = 'human' LIMIT 1").bind(vid).first();
-    if (seen) return none;
+    if (!isTime) {
+      const seen = await env.DB.prepare("SELECT 1 FROM events WHERE vid = ? AND type = 'human' LIMIT 1").bind(vid).first();
+      if (seen) return none;
+    }
     // Copy the visitor's ad source and details from their first visit.
     const first = await env.DB.prepare("SELECT * FROM events WHERE vid = ? ORDER BY id LIMIT 1").bind(vid).first();
     if (!first) return none;
     await logEvent(env, {
-      vid, tier: first.variant || tier, fp, type: "human",
-      path: clean(body.path || "", 60), detail: clean(String(body.ms || ""), 12),
+      vid, tier: first.variant || tier, fp, type: isTime ? "time" : "human",
+      path: clean(body.path || "", 60), detail: String(ms),
       src: { utm_source: first.utm_source, utm_medium: first.utm_medium, utm_campaign: first.utm_campaign,
         utm_content: first.utm_content, utm_term: first.utm_term, referrer: first.referrer },
       country: first.country, device: first.device,
@@ -454,11 +459,28 @@ async function stats(request, env) {
     q(`SELECT COUNT(DISTINCT vid) everyone, COUNT(DISTINCT CASE WHEN vid IN (SELECT vid FROM events WHERE type = 'human') THEN vid END) people
        FROM events WHERE type IN ('view','get_started') AND created_at >= ${since}`),
   ]);
+  // Time on site: seconds the page was open in front of the visitor, summed across pages and visits.
+  const timeRows = await q(`SELECT vid, MAX(variant) variant, MAX(utm_content) ad, MAX(utm_term) adset, SUM(CAST(detail AS INTEGER)) ms FROM events
+       WHERE type = 'time' AND vid IN (SELECT vid FROM events WHERE type = 'human') AND created_at >= ${since} GROUP BY vid`);
+  const median = (arr) => {
+    if (!arr.length) return null;
+    const a = [...arr].sort((x, y) => x - y), m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  };
+  const dur = (ms) => {
+    if (ms == null) return "-";
+    const sec = Math.round(ms / 1000);
+    return sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, "0")}s`;
+  };
+  const medFor = (pred) => dur(median(timeRows.filter(pred).map((r) => r.ms)));
+  const allMs = timeRows.map((r) => r.ms);
+  const over = (sec) => pct(allMs.filter((m) => m >= sec * 1000).length, allMs.length);
+  const timeSummary = allMs.length ? [[allMs.length, dur(median(allMs)), dur(allMs.reduce((a, b) => a + b, 0) / allMs.length), over(10), over(30), over(60), over(180)]] : [];
   const byCountry = await q(`SELECT COALESCE(NULLIF(country,''),'?') country, COUNT(DISTINCT vid) visitors FROM events
        WHERE type = 'human' AND created_at >= ${since} GROUP BY 1 ORDER BY visitors DESC LIMIT 20`);
   const [byTier, signTier, bySource, signSource, byDay, signDay, byFrom, recent, repeatTier, repeatClicks, signRepeat, byAd, signAd] = await Promise.all([
-    q(`SELECT variant, price, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
-       FROM events WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND created_at >= ${since} GROUP BY variant, price ORDER BY CAST(price AS INTEGER)`),
+    q(`SELECT variant, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
+       FROM events WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND created_at >= ${since} GROUP BY variant`),
     q(`SELECT variant, COUNT(*) n FROM ${FIRSTS} WHERE created_at >= ${since} GROUP BY variant`),
     q(`SELECT COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, COALESCE(NULLIF(utm_campaign,''),'') campaign,
        COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, COUNT(DISTINCT CASE WHEN type='get_started' THEN vid END) clicked
@@ -472,10 +494,10 @@ async function stats(request, env) {
     q(`SELECT created_at, sells, revenue, platforms, price_seen, clicked_from,
        COALESCE(NULLIF(utm_source,''), NULLIF(referrer,''), '(direct)') source, utm_campaign, device
        FROM ${FIRSTS} WHERE created_at >= ${since} ORDER BY id DESC LIMIT 500`),
-    q(`SELECT variant, price, COUNT(*) visitors, SUM(loads) loads, SUM(CASE WHEN days > 1 THEN 1 ELSE 0 END) returned
-       FROM (SELECT vid, variant, price, COUNT(*) loads, COUNT(DISTINCT date(created_at)) days FROM events
-             WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND type='view' AND created_at >= ${since} GROUP BY vid, variant, price)
-       GROUP BY variant, price ORDER BY CAST(price AS INTEGER)`),
+    q(`SELECT variant, COUNT(*) visitors, SUM(loads) loads, SUM(CASE WHEN days > 1 THEN 1 ELSE 0 END) returned
+       FROM (SELECT vid, variant, COUNT(*) loads, COUNT(DISTINCT date(created_at)) days FROM events
+             WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND type='view' AND created_at >= ${since} GROUP BY vid, variant)
+       GROUP BY variant`),
     q(`SELECT COUNT(*) clickers, SUM(n) clicks, SUM(CASE WHEN n > 1 THEN 1 ELSE 0 END) repeat_clickers
        FROM (SELECT vid, COUNT(*) n FROM events WHERE vid IN (SELECT vid FROM events WHERE type = \'human\') AND type='get_started' AND created_at >= ${since} GROUP BY vid)`),
     q(`SELECT (SELECT COUNT(*) FROM signups WHERE created_at >= ${since}) forms, (SELECT COUNT(*) FROM ${FIRSTS} WHERE created_at >= ${since}) people`),
@@ -484,10 +506,13 @@ async function stats(request, env) {
     q(`SELECT utm_content ad, COALESCE(NULLIF(utm_term,''),'') adset, COUNT(*) n FROM ${FIRSTS} WHERE utm_content <> '' AND created_at >= ${since} GROUP BY 1, 2`),
   ]);
 
+  const tierPrice = (v) => (TIERS[v] ? TIERS[v].price : 0);
+  const byPrice = (a, b) => tierPrice(a.variant) - tierPrice(b.variant);
+  byTier.sort(byPrice); repeatTier.sort(byPrice);
   const sMap = Object.fromEntries(signTier.map((r) => [r.variant, r.n]));
   const tierRows = byTier.map((r) => {
     const s = sMap[r.variant] || 0;
-    return [r.variant || "?", r.price ? formatPrice(+r.price) : "", r.visitors, r.clicked, pct(r.clicked, r.visitors), s, pct(s, r.clicked), pct(s, r.visitors)];
+    return [r.variant || "?", tierPrice(r.variant) ? formatPrice(tierPrice(r.variant)) : "", r.visitors, medFor((t) => t.variant === r.variant), r.clicked, pct(r.clicked, r.visitors), s, pct(s, r.clicked), pct(s, r.visitors)];
   });
   const srcMap = Object.fromEntries(signSource.map((r) => [r.source + "|" + r.campaign, r.n]));
   const sourceRows = bySource.map((r) => {
@@ -497,7 +522,7 @@ async function stats(request, env) {
   const adMap = Object.fromEntries(signAd.map((r) => [r.ad + "|" + r.adset, r.n]));
   const adRows = byAd.map((r) => {
     const s = adMap[r.ad + "|" + r.adset] || 0;
-    return [r.ad, r.adset, r.visitors, r.clicked, pct(r.clicked, r.visitors), s, pct(s, r.visitors)];
+    return [r.ad, r.adset, r.visitors, medFor((t) => t.ad === r.ad && (t.adset || "") === r.adset), r.clicked, pct(r.clicked, r.visitors), s, pct(s, r.visitors)];
   });
   const UTM = "utm_source=meta&utm_medium=paid&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}";
   const dMap = Object.fromEntries(signDay.map((r) => [r.d, r.n]));
@@ -515,7 +540,7 @@ async function stats(request, env) {
   const revOrder = ["Not selling yet", "Under $1K", "$1K to $5K", "$5K to $20K", "$20K to $100K", "Over $100K"];
   const revRows = tally(recent.map((r) => r.revenue)).sort((a, b) => revOrder.indexOf(a[0]) - revOrder.indexOf(b[0])).map(([k, n]) => [k, n, share(n)]);
   const platRows = tally(recent.flatMap((r) => (r.platforms || "").split(",").map((x) => x.trim()))).map(([k, n]) => [k, n, share(n)]);
-  const repeatRows = repeatTier.map((r) => [r.variant || "?", r.price ? formatPrice(+r.price) : "", r.visitors, r.loads,
+  const repeatRows = repeatTier.map((r) => [r.variant || "?", tierPrice(r.variant) ? formatPrice(tierPrice(r.variant)) : "", r.visitors, r.loads,
     r.visitors ? (r.loads / r.visitors).toFixed(1) : "-", r.returned, pct(r.returned, r.visitors)]);
   const rc = repeatClicks[0] || {};
   const sr = signRepeat[0] || {};
@@ -553,11 +578,15 @@ ${resetMsg ? `<p class="banner">${esc(resetMsg)}</p>` : ""}
 <p class="sub">${esc(`${(filt[0] || {}).people || 0} real ${((filt[0] || {}).people || 0) === 1 ? "visitor" : "visitors"} counted. ${((filt[0] || {}).everyone || 0) - ((filt[0] || {}).people || 0)} more opened the page but never scrolled, tapped or moved the mouse (likely bots or site scanners), so they are left out.`)}</p>
 <div class="ranges">${link(0, "All time")}${link(1, "Last 24 hours")}${link(7, "Last 7 days")}${link(30, "Last 30 days")}</div>
 <h2>By price tier</h2>
-${table(["Tier", "Price", "Visitors", "Clicked Get started", "Click rate", "Signed up", "Of clickers", "Of visitors"], tierRows)}
-<h2>By ad source</h2>
-${table(["Source", "Campaign", "Visitors", "Clicked Get started", "Signed up", "Sign-up rate"], sourceRows)}
-<h2>By ad</h2>
-${table(["Ad", "Ad set", "Visitors", "Clicked Get started", "Click rate", "Signed up", "Sign-up rate"], adRows)}
+${table(["Tier", "Price", "Visitors", "Median time on site", "Clicked Get started", "Click rate", "Signed up", "Of clickers", "Of visitors"], tierRows)}
+<h2>Time on site</h2>
+${table(["Visitors timed", "Median", "Average", "Stayed 10s+", "Stayed 30s+", "Stayed 1 min+", "Stayed 3 min+"], timeSummary)}
+<p class="note" style="margin-top:10px">Time counts only while the page is on screen, adds up all pages and visits for each person, and pauses after 2 minutes with no scrolling, tapping or mouse movement. The median is the typical visitor; the average can be pulled up by a few long visits.</p>
+<h2>Where visitors first came from</h2>
+<p class="note" style="margin:0 0 10px">Each person is credited to how they first arrived, for 90 days. Someone who clicks an ad and later comes back by typing the address still counts for that ad. "(direct)" means they typed the address or used a bookmark. To test as a brand-new visitor, use a private or incognito window.</p>
+${table(["First came from", "Campaign", "Visitors", "Clicked Get started", "Signed up", "Sign-up rate"], sourceRows)}
+<h2>By ad (only visitors who arrived through an ad link)</h2>
+${table(["Ad", "Ad set", "Visitors", "Median time on site", "Clicked Get started", "Click rate", "Signed up", "Sign-up rate"], adRows)}
 <h2>Where real visitors are</h2>
 ${table(["Country", "Visitors"], byCountry.map((r) => [r.country, r.visitors]))}
 <p class="note" style="margin-top:10px">Your Meta ads only run in the United States, so visitors from other countries did not come from the ads.</p>

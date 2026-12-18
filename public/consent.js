@@ -90,6 +90,36 @@
     evs.forEach(function (t) { addEventListener(t, on, { capture: true, passive: true }); });
   })();
 
+  // Time on page for our own stats: counts only while the page is on screen, and pauses after
+  // 2 minutes with no scrolling, tapping, typing or mouse movement. Sent when the visitor leaves or switches tab.
+  if (!flags.internal) (function () {
+    var IDLE = 120000, total = 0, last = Date.now(), lastInput = Date.now();
+    var on = document.visibilityState === "visible";
+    function tick() {
+      var now = Date.now();
+      if (on) { var end = Math.min(now, lastInput + IDLE); if (end > last) total += end - last; }
+      last = now;
+    }
+    function flush() {
+      tick();
+      if (total < 1000) return;
+      var body = JSON.stringify({ kind: "time", path: location.pathname, ms: Math.round(total) });
+      total = 0;
+      try {
+        if (!(navigator.sendBeacon && navigator.sendBeacon("/api/human", new Blob([body], { type: "application/json" }))))
+          fetch("/api/human", { method: "POST", body: body, keepalive: true, headers: { "content-type": "application/json" } });
+      } catch (e) {}
+    }
+    ["pointerdown", "pointermove", "touchstart", "wheel", "keydown", "scroll"].forEach(function (t) {
+      addEventListener(t, function () { tick(); lastInput = Date.now(); }, { capture: true, passive: true });
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") { flush(); on = false; }
+      else { tick(); on = true; lastInput = Date.now(); }
+    });
+    addEventListener("pagehide", flush);
+  })();
+
   if (flags.internal) return;
   var choice = getChoice();
   if (choice === "granted") loadPixel();
