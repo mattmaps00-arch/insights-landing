@@ -279,7 +279,7 @@ async function servePage(request, env, ctx) {
     out = new HTMLRewriter()
       .on("head", { element(el) { el.prepend(pageFlags(request, internal, eid), { html: true }); } })
       .on("[data-price]", { element(el) { el.setInnerContent(price); } })
-      .on('meta[property="og:image"], meta[name="twitter:image"]', { element(el) { el.setAttribute("content", origin + "/og.png"); } })
+      .on('meta[property="og:image"], meta[name="twitter:image"]', { element(el) { el.setAttribute("content", origin + "/og.png?v=2"); } })
       .on('meta[property="og:url"]', { element(el) { el.setAttribute("content", origin + url.pathname); } })
       .transform(res);
   }
@@ -483,7 +483,7 @@ async function stats(request, env) {
     : rs === "no" ? "Nothing was reset. Type RESET in the box to confirm." : "";
   const link = (d, label) => `<a href="/stats${d ? "?days=" + d : ""}"${d === days ? ' class="on"' : ""}>${label}</a>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>BizGauge test results</title><style>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>BizGauge test results</title><style>
 body{margin:0;background:#F1F6F5;color:#12161C;font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px}
 main{max-width:1200px;margin:0 auto;padding:28px 24px 60px}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:34px 0 10px}
 p.sub{color:#56606A;margin:0 0 16px}.ranges a{display:inline-block;margin-right:6px;padding:5px 12px;border:1px solid #C9D3D0;border-radius:99px;color:#12161C;text-decoration:none;background:#fff}

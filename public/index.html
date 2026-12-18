@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 23 A11 11 0 0 1 27 23' fill='none' stroke='%23DCE4E2' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M21.5 13.5 A11 11 0 0 1 27 23' fill='none' stroke='%231F8A5B' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='16' y1='23' x2='23' y2='14' stroke='%2312161C' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='3' fill='%2312161C'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="All of your business metrics packaged into one dashboard with clear steps to improve them. Built for digital product creators.">
 <meta property="og:type" content="website">
@@ -10,14 +12,14 @@
 <meta property="og:title" content="BizGauge | Your data analysis tool, showing the full picture">
 <meta property="og:description" content="All of your business metrics packaged into one dashboard with clear steps to improve them. Built for digital product creators.">
 <meta property="og:url" content="https://bizgauge.shop/">
-<meta property="og:image" content="https://bizgauge.shop/og.png">
+<meta property="og:image" content="https://bizgauge.shop/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="BizGauge: your data analysis tool, showing the full picture">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BizGauge | Your data analysis tool, showing the full picture">
 <meta name="twitter:description" content="All of your business metrics packaged into one dashboard with clear steps to improve them. Built for digital product creators.">
-<meta name="twitter:image" content="https://bizgauge.shop/og.png">
+<meta name="twitter:image" content="https://bizgauge.shop/og.png?v=2">
 <title>BizGauge | The full picture of your digital product business</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Archivo:wght@700;800;900&display=swap" rel="stylesheet">
@@ -47,8 +49,10 @@ a{color:var(--teal)}
 /* header */
 header{position:relative;z-index:20}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 32px;max-width:1320px;margin:0 auto}
-.logo{display:flex;align-items:center;gap:10px;font-family:Archivo,sans-serif;font-weight:800;font-size:23px;text-decoration:none;color:var(--ink)}
-.logo svg{flex:none}
+.logo{display:flex;align-items:center;flex:none}
+.logo img{display:block}
+@media (max-width:380px){.logo img{height:32px;width:auto}}
+@media (max-width:340px){.nav{padding-left:20px;padding-right:20px}}
 .nav-links{display:flex;align-items:center;gap:32px;font-size:17px;font-weight:500}
 .nav-links a.txt{text-decoration:none;color:var(--ink2)}
 .nav-links a.txt:hover{color:var(--ink)}
@@ -305,7 +309,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 <header>
 <div class="nav">
-<a href="#" class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23 A11 11 0 0 1 27 23" fill="none" stroke="#DCE4E2" stroke-width="5" stroke-linecap="round"/><path d="M21.5 13.5 A11 11 0 0 1 27 23" fill="none" stroke="#1F8A5B" stroke-width="5" stroke-linecap="round"/><path d="M5 23 A11 11 0 0 1 27 23" fill="none" stroke="#12161C" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0 0" opacity="0"/><line x1="16" y1="23" x2="23" y2="14" stroke="#12161C" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="23" r="3" fill="#12161C"/></svg><span>Biz<span style="color:var(--teal)">Gauge</span></span></a>
+<a href="#" class="logo"><img src="/logo.svg" width="160" height="40" alt="BizGauge"></a>
 <nav class="nav-links">
 <a class="txt" href="#how">How it works</a>
 <a class="btn btn-primary" href="#apply" style="padding:11px 22px;font-size:16px;box-shadow:0 4px 0 var(--ink)">Get started</a>
@@ -530,7 +534,7 @@ footer{border-top:1px solid var(--line);margin-top:96px}
 
 <footer>
 <div class="foot">
-<a href="#" class="logo"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23 A11 11 0 0 1 27 23" fill="none" stroke="#DCE4E2" stroke-width="5" stroke-linecap="round"/><path d="M21.5 13.5 A11 11 0 0 1 27 23" fill="none" stroke="#1F8A5B" stroke-width="5" stroke-linecap="round"/><path d="M5 23 A11 11 0 0 1 27 23" fill="none" stroke="#12161C" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0 0" opacity="0"/><line x1="16" y1="23" x2="23" y2="14" stroke="#12161C" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="23" r="3" fill="#12161C"/></svg><span>Biz<span style="color:var(--teal)">Gauge</span></span></a>
+<a href="#" class="logo"><img src="/logo.svg" width="144" height="36" alt="BizGauge"></a>
 <nav><a href="#how">How it works</a><a href="#results">Results</a><a href="#apply">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="#" data-cookie-settings>Cookie settings</a></nav>
 </div>
 <p class="fine">Results vary by business, niche and starting point. Past results don't guarantee future performance.<br>© 2026 Map Academy LLC · <a href="mailto:biz@mapacademy.net">biz@mapacademy.net</a></p>
